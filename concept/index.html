@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пять глаголов в день</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, friendly, a little playful
+   IDEA a set of German Karteikarten on a soft green study desk
+   PICTURE today's five cards, large, wiggling on hover and flipping to the Russian side
+   COLOUR pale sage band, white cards with warm gold backs, deep green accent, soft red only for mistakes
+   TYPE Roboto Condensed (DIN-like signage) + Inter, both with Cyrillic
+   LAYOUT green band with title, stats, five cards; then sentences, test, progress, friends; phone: cards swipe */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#121612);--ink:light-dark(#15211a,#ecf1ea);--mute:light-dark(#5a6a60,#a9b7ad);--band:light-dark(#dcefd7,#1a281e);--g:light-dark(#2d7a4c,#7cc896);--gold:#f6c945;--card:light-dark(#fff,#1c231d);--line:light-dark(#dbe5d7,#2f3a31);--soft:light-dark(#f0f6ec,#182019);--bad:light-dark(#c2412d,#f08a76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.verb,.big{font-family:"Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:var(--g);border-color:var(--g);color:var(--bg)}
+.top{background:var(--band);padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+.lead{margin:12px 0 0;max-width:60ch;color:var(--mute)}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:700 34px/1 "Roboto Condensed",sans-serif}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.lv b{color:var(--g)}
+.step{display:flex;align-items:center;gap:10px;margin:26px 0 22px;flex-wrap:wrap}
+.step .btn{min-width:44px;background:transparent;border:2px solid var(--ink)}
+.step .btn:hover{background:var(--ink);color:var(--band)}
+.step .btn:disabled{opacity:.35;cursor:default;background:transparent;color:var(--ink)}
+.day{font:700 24px "Roboto Condensed",sans-serif;padding:0 6px}
+.deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:-90px;position:relative}
+.card{display:flex;flex-direction:column;gap:8px}
+.flip{position:relative;height:230px;border:0;padding:0;background:none;perspective:900px;text-align:left;transition:transform .3s}
+.inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -14px rgba(20,60,30,.45);transition:box-shadow .3s}
+.front{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.back{background:var(--gold);color:#1d1a0c;transform:rotateY(180deg)}
+@media(hover:hover){.card:hover .flip{animation:wig .7s ease both}.card:hover .face{box-shadow:0 2px 0 rgba(0,0,0,.05),0 22px 34px -16px rgba(20,60,30,.55)}}
+@keyframes wig{0%{transform:scale(1)}25%{transform:scale(1.05) rotate(-2deg)}50%{transform:scale(1.06) rotate(1.6deg)}75%{transform:scale(1.05) rotate(-.8deg)}100%{transform:scale(1.05) rotate(0)}}
+.verb{font-size:clamp(26px,2.6vw,34px);font-weight:700;overflow-wrap:anywhere}
+.past{font-size:14px;color:var(--mute)}
+.past b{color:var(--ink);font-weight:600}
+.hint{font-size:13px;color:var(--mute)}
+.back .hint{color:#5a4a00}
+.ru{font:700 clamp(22px,2.2vw,28px)/1.15 "Roboto Condensed",sans-serif}
+.tools{display:flex;gap:8px}
+.tools button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.tools .say{flex:0 0 44px}
+.tools .known{background:var(--g);color:var(--bg);border-color:var(--g)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.after{padding-top:130px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.sub{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;background:var(--soft);flex-wrap:wrap}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;padding:0 14px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.blocks{display:grid;gap:14px}
+.blk{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}
+.blk h3{font-size:28px}
+.blk .r{color:var(--mute);margin-top:4px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.chip{font-size:13px;font-weight:600;line-height:1.25}
+.chip i{display:block;font-style:normal;font-weight:500;color:var(--mute)}
+.chip::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c)}
+.t0{--c:var(--ink)}.t1{--c:var(--g)}.t2{--c:var(--gold)}
+.txt p{margin:0}
+.de b,.q b{color:var(--g);font-weight:600}
+.hid{color:var(--mute);font-style:italic;font-size:15px}
+.chk{white-space:nowrap}
+.note{padding:16px 18px;border-radius:14px;background:var(--soft);color:var(--mute)}
+.test{background:var(--soft)}
+.quiz{max-width:760px;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:var(--g)}.dots i.no{background:var(--bad)}.dots i.now{background:var(--ink)}
+.q{font:700 clamp(22px,2.6vw,28px)/1.25 "Roboto Condensed",sans-serif;margin:0}
+.qsub{color:var(--mute);margin:6px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 16px}
+.opts button{min-height:56px;text-align:left;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:16px;font-weight:500}
+.opts button:hover:not(:disabled){border-color:var(--g)}
+.opts button:disabled{cursor:default}
+.opts .right{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card))}
+.opts .wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:44px}
+.fb{font-weight:600}.fb.ok{color:var(--g)}.fb.no{color:var(--bad)}
+.big{font-size:clamp(56px,8vw,80px);font-weight:700;color:var(--g)}
+.res{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.lvl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lvl .big{font-size:clamp(48px,6vw,64px)}
+.meter{height:14px;border-radius:7px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:14px 0 8px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--g) 70%,var(--gold)),var(--g));border-radius:7px;transition:width .9s cubic-bezier(.3,.7,.3,1)}
+.ladder{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px;gap:4px}
+.ladder b{color:var(--g)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:14px;margin-top:20px}
+.kpis b{display:block;font:700 28px/1 "Roboto Condensed",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Inter,sans-serif;fill:var(--mute)}
+.fig .lab{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.ln{animation:draw 1.2s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.board{margin-top:20px;display:grid;gap:8px}
+.fr{display:grid;grid-template-columns:28px 44px minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fr.me{border:2px solid var(--g)}
+.rk{font:700 20px "Roboto Condensed",sans-serif;color:var(--mute)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--c)}
+.nm b{display:block}
+.nm span{font-size:13px;color:var(--mute)}
+.track{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;background:var(--c);transition:width .8s cubic-bezier(.3,.7,.3,1)}
+.pts{font:700 22px "Roboto Condensed",sans-serif;white-space:nowrap;text-align:right}
+.add{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.add input,.find input{font-size:16px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,320px)}
+.how{background:var(--soft)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.four div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.four h3{font-size:22px;margin-bottom:8px}
+.four p{margin:0;color:var(--mute)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:20px}
+.map button{position:relative;aspect-ratio:1;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.map .half{background:color-mix(in srgb,var(--gold) 35%,var(--card))}
+.map .full{background:var(--gold);color:#1d1a0c;border-color:var(--gold)}
+.map .tst::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--g)}
+.map .cur{outline:3px solid var(--g);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}
+.find{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0 12px}
+.list{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--soft);font-size:13px;color:var(--mute);font-weight:600}
+td.n{color:var(--mute);width:4em}
+td.v{font-weight:600}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:980px){.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scroll-padding-inline:max(5vw,16px)}.card{flex:0 0 min(64vw,230px);scroll-snap-align:start}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.prog{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.blk{grid-template-columns:minmax(0,1fr);gap:12px}.row{grid-template-columns:minmax(0,1fr) auto}.chip{grid-column:1/-1}.fr{grid-template-columns:24px 40px minmax(0,1fr) auto}.fr .track{grid-column:3/-1;grid-row:2}.av{width:40px;height:40px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 8px}.stats{gap:18px}.stat b{font-size:28px}.opts{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.inner,.meter i,.track i{transition:none}.card:hover .flip,.ln{animation:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Пять глаголов в день</h1>
+        <p class="lead">Каждый день пять новых глаголов: карточка с переводом, три бытовых предложения в настоящем, прошедшем и будущем времени и короткая контрольная в конце. Уровень A2–B1.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sDay">1</b><span id="sDayOf">день из 58</span></div>
+        <div class="stat"><b id="sKnown">0</b><span id="sKnownOf">знаю из 290</span></div>
+        <div class="stat lv"><b id="sLvl">Старт</b><span>уровень</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <button class="btn" id="prev" aria-label="Предыдущий день">‹</button>
+      <span class="day" id="dayLbl">День 1</span>
+      <button class="btn" id="next" aria-label="Следующий день">›</button>
+      <button class="btn" id="flipAll">Перевернуть все</button>
+    </div>
+    <div class="deck" id="deck"></div>
+  </div>
+</header>
+
+<section class="band after">
+  <div class="wrap">
+    <div class="bar">
+      <div>
+        <h2>Проверь себя в трёх временах</h2>
+        <p class="sub">Прочитай фразу, переведи её в уме и нажми «Проверить». Форма глагола выделена зелёным.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Направление перевода">
+        <button id="mRu" class="on">С русского на немецкий</button>
+        <button id="mDe">С немецкого на русский</button>
+        <button id="showAll">Открыть всё</button>
+      </div>
+    </div>
+    <div class="blocks" id="blocks"></div>
+  </div>
+</section>
+
+<section class="band test" id="test">
+  <div class="wrap">
+    <h2 id="testTitle">Контрольная дня</h2>
+    <p class="sub">Десять вопросов по пяти глаголам дня: перевод, прошедшая форма и пропущенный глагол во фразе. Выбери один правильный вариант.</p>
+    <div class="quiz" id="quiz"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="bar">
+      <div>
+        <h2>Твой прогресс</h2>
+        <p class="sub">Уровень растёт с каждым выученным глаголом. График показывает, сколько глаголов ты знаешь, день за днём.</p>
+      </div>
+      <button class="btn" id="reset">Начать с нуля</button>
+    </div>
+    <div class="prog">
+      <div class="panel">
+        <div class="lvl"><span class="big" id="lvBig">A2.1</span><span id="lvName" class="hint"></span></div>
+        <div class="meter"><i id="lvBar"></i></div>
+        <div class="hint" id="lvNext"></div>
+        <div class="ladder" id="ladder"></div>
+        <div class="kpis">
+          <div><b id="kStreak">0</b><span>дней подряд</span></div>
+          <div><b id="kTest">—</b><span>средний балл контрольных</span></div>
+          <div><b id="kWeek">0</b><span>очков за неделю</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="font-size:20px">Выученные глаголы за две недели</h3>
+        <div class="fig"><svg id="chart" role="img" aria-label="График выученных глаголов"></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band how">
+  <div class="wrap">
+    <div class="bar">
+      <div>
+        <h2>Учимся вместе</h2>
+        <p class="sub">Добавляй друзей и соревнуйся: очки дают выученные глаголы (10 за каждый) и правильные ответы в контрольных (5 за каждый).</p>
+      </div>
+      <div class="seg" role="group" aria-label="Рейтинг">
+        <button id="bWeek" class="on">За неделю</button>
+        <button id="bAll">Всего глаголов</button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <form class="add" id="addF">
+      <input id="fName" placeholder="Имя или e-mail друга" aria-label="Имя или e-mail друга" maxlength="40">
+      <button class="btn pri" type="submit">Пригласить</button>
+    </form>
+    <p class="hint">Друзья и их результаты здесь для примера. В приложении рейтинг будет общим через аккаунты.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Как устроен день</h2>
+    <div class="four">
+      <div><h3>Карточки</h3><p>Пять глаголов дня. На лицевой стороне немецкий глагол и прошедшая форма, на обороте перевод.</p></div>
+      <div><h3>Три времени</h3><p>К каждому глаголу три ходовые фразы: сейчас, вчера, завтра. Слово сразу работает в речи.</p></div>
+      <div><h3>Контрольная</h3><p>Десять вопросов с вариантами ответа. Результат идёт в прогресс и в рейтинг друзей.</p></div>
+      <div><h3>Повторение</h3><p>Глаголы без отметки «Знаю» возвращаются на следующий день. За 58 дней — 290 глаголов.</p></div>
+    </div>
+
+    <h2 style="margin-top:48px">Карта курса</h2>
+    <p class="sub">Каждая клетка — один день. Нажми на день, чтобы открыть его карточки.</p>
+    <div class="map" id="map"></div>
+    <div class="legend"><span style="--c:var(--card)">не начат</span><span style="--c:color-mix(in srgb,var(--gold) 35%,var(--card))">часть выучена</span><span style="--c:var(--gold)">все пять выучены</span><span style="--c:var(--g)">контрольная сдана</span></div>
+
+    <h2 style="margin-top:48px">Все глаголы курса</h2>
+    <div class="find">
+      <input id="q" type="search" placeholder="Поиск: lernen или учить" aria-label="Поиск глагола">
+      <span class="hint" id="qCount"></span>
+    </div>
+    <div class="list"><table><thead><tr><th>День</th><th>Глагол</th><th>Перевод</th><th>Прошедшее</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Концепт. Пример: первые три дня уже пройдены. Предложения подготовлены для дней 1–4; прогресс хранится только в этом браузере.</div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ICON='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const TODAY=ds(new Date());
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LV=[[0,'Старт','первые шаги'],[30,'A2.1','базовые бытовые глаголы'],[90,'A2.2','уверенный A2'],[150,'B1.1','начало B1'],[220,'B1.2','уверенный B1'],[290,'B1+','курс пройден']];
+const FR=[{n:'Ольга',c:'#c2652d',week:410,all:61,streak:20},{n:'Анна',c:'#6a5acd',week:340,all:42,streak:12},{n:'Михаил',c:'#2b7fa8',week:210,all:28,streak:5},{n:'Дмитрий',c:'#8a6d1f',week:90,all:9,streak:2}];
+
+let st;
+function seed(){
+  const k={};V.filter(v=>v.day<=3).forEach(v=>k[v.de]=true);
+  const h={},act={},vals=[0,0,0,2,5,5,5,7,10,10,12,15,15];
+  vals.forEach((v,i)=>{const d=ds(ago(13-i));h[d]=v;if(i>2)act[d]=1});
+  return{known:k,day:4,hist:h,act,tests:{1:{s:9,t:10,d:ds(ago(6))},2:{s:10,t:10,d:ds(ago(4))},3:{s:8,t:10,d:ds(ago(1))}},friends:[]};
+}
+try{st=JSON.parse(localStorage.getItem('fv2')||'null')}catch(e){}
+if(!st||!st.known)st=seed();
+let mode='ru',open={},board='week',quiz=null,first=true;
+const save=()=>{try{localStorage.setItem('fv2',JSON.stringify(st))}catch(e){}};
+const say=t=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,''));u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const bold=t=>t.replace(/\*(.+?)\*/g,'<b>$1</b>');
+const today=()=>V.filter(v=>v.day===st.day);
+const kCount=()=>Object.keys(st.known).filter(k=>st.known[k]).length;
+const level=n=>{let i=0;while(i<LV.length-1&&n>=LV[i+1][0])i++;return i};
+function series(){let last=0;const out=[];for(let i=13;i>=0;i--){const d=ds(ago(i));if(i===0)last=kCount();else if(st.hist[d]!=null)last=st.hist[d];out.push({d,v:last})}return out}
+function weekPts(){const s=series();let p=(s[13].v-s[6].v)*10;const from=ds(ago(6));Object.values(st.tests).forEach(t=>{if(t.d>=from)p+=t.s*5});return Math.max(0,p)}
+function streak(){let n=st.act[TODAY]?0:1,c=0;while(st.act[ds(ago(n))]){c++;n++}return c}
+
+function renderDeck(){
+  $('deck').innerHTML=today().map(v=>`<div class="card">
+    <button class="flip" data-f="1" aria-label="${v.de}: перевернуть карточку"><div class="inner">
+      <div class="face front"><span class="hint">Нажми, чтобы увидеть перевод</span><span class="verb">${v.de}</span><span class="past">прош.: <b>${v.past}</b></span></div>
+      <div class="face back"><span class="hint">${v.de}</span><span class="ru">${v.ru}</span><span class="hint">Нажми, чтобы вернуть</span></div>
+    </div></button>
+    <div class="tools"><button class="say" data-s="${v.de}" aria-label="Произнести ${v.de}">${ICON}</button><button data-k="${v.de}" class="${st.known[v.de]?'known':''}">${st.known[v.de]?'✓ Знаю':'Знаю'}</button></div>
+  </div>`).join('');
+}
+function renderBlocks(){
+  if(!today().some(v=>S[v.de])){$('blocks').innerHTML='<div class="note">В концепте предложения подготовлены для дней 1–4. Карточки и контрольная этого дня уже работают.</div>';return}
+  $('blocks').innerHTML=today().map(v=>`<div class="blk"><div><h3>${v.de}</h3><div class="r">${v.ru}</div></div><div class="rows">${S[v.de].map((s,i)=>{
+    const id=v.de+i,shown=open[id],q=mode==='ru'?s[1]:bold(s[0]),a=mode==='ru'?bold(s[0]):s[1];
+    return `<div class="row"><div class="chip ${T[i][2]}">${T[i][0]}<i>${T[i][1]}</i></div><div class="txt"><p class="${mode==='ru'?'':'de'}">${q}</p><p class="${shown?(mode==='ru'?'de':''):'hid'}">${shown?a:'Переведи и проверь себя'}</p></div><div class="tools">${shown||mode==='de'?`<button class="say" data-s="${s[0]}" aria-label="Произнести фразу">${ICON}</button>`:''}${shown?'':`<button class="chk" data-o="${id}">Проверить</button>`}</div></div>`}).join('')}</div></div>`).join('');
+}
+
+function opts4(right,pool){const o=[right];shuffle(pool).forEach(x=>{if(o.length<4&&!o.includes(x))o.push(x)});return shuffle(o)}
+function buildQuiz(){
+  const vs=today(),qs=[];
+  vs.forEach((v,i)=>{
+    qs.push({q:`Что значит <b>${v.de}</b>?`,sub:'',o:opts4(v.ru,V.filter(x=>x!==v).map(x=>x.ru)),a:v.ru});
+    if(S[v.de]){
+      const t=i%3,s=S[v.de][t],parts=[...s[0].matchAll(/\*(.+?)\*/g)].map(m=>m[1]),target=parts[parts.length-1];
+      let k=0;const gap=s[0].replace(/\*(.+?)\*/g,(m,p)=>(++k===parts.length?'_____':p));
+      const lastOf=x=>{const p=[...x.matchAll(/\*(.+?)\*/g)];return p[p.length-1][1]};
+      const cap=gap.startsWith('_'),fix=w=>cap?w[0].toUpperCase()+w.slice(1):w.toLowerCase();
+      const pool=[...S[v.de].map(x=>lastOf(x[0])),...vs.filter(x=>S[x.de]&&x!==v).map(x=>lastOf(S[x.de][t][0]))].map(fix);
+      qs.push({q:`Вставь глагол: ${gap}`,sub:`${s[1]} · ${T[t][1]}`,o:opts4(fix(target),pool),a:fix(target)});
+    }else{
+      const sw=v.past.startsWith('hat ')?v.past.replace('hat ','ist '):v.past.startsWith('ist ')?v.past.replace('ist ','hat '):null;
+      const pool=[...(sw?[sw]:[]),...V.filter(x=>x!==v).map(x=>x.past)];
+      const o=[v.past];if(sw)o.push(sw);shuffle(pool).forEach(x=>{if(o.length<4&&!o.includes(x))o.push(x)});
+      qs.push({q:`Прошедшая форма глагола <b>${v.de}</b>`,sub:v.ru,o:shuffle(o),a:v.past});
+    }
+  });
+  return{qs:shuffle(qs),i:0,score:0,res:[],picked:null,done:false};
+}
+function renderQuiz(){
+  const best=st.tests[st.day];
+  $('testTitle').textContent='Контрольная дня '+st.day;
+  if(!quiz){$('quiz').innerHTML=`<p class="q">Готов проверить пять глаголов дня?</p><p class="qsub">${best?`Твой лучший результат: ${best.s} из ${best.t}.`:'Ты ещё не проходил эту контрольную.'}</p><div class="qfoot" style="margin-top:18px"><button class="btn pri" data-q="start">${best?'Пройти ещё раз':'Начать контрольную'}</button></div>`;return}
+  const Q=quiz.qs,n=Q.length;
+  const dots=`<div class="dots">${Q.map((_,j)=>`<i class="${quiz.res[j]===true?'ok':quiz.res[j]===false?'no':j===quiz.i&&!quiz.done?'now':''}"></i>`).join('')}</div>`;
+  if(quiz.done){
+    const p=Math.round(quiz.score/n*100),msg=p===100?'Идеально! Все глаголы дня твои.':p>=80?'Отлично, день закрыт.':p>=50?'Неплохо. Повтори карточки и попробуй ещё раз.':'Стоит вернуться к карточкам и фразам.';
+    $('quiz').innerHTML=`<div class="qtop"><span>Результат</span>${dots}</div><div class="res"><span class="big">${quiz.score}/${n}</span><div><p class="q">${msg}</p><p class="qsub">+${quiz.score*5} очков в рейтинг друзей</p></div></div><div class="qfoot"><button class="btn" data-q="start">Пройти ещё раз</button>${st.day<DAYS?'<button class="btn pri" data-q="nextday">Следующий день</button>':''}</div>`;return}
+  const c=Q[quiz.i],pk=quiz.picked;
+  $('quiz').innerHTML=`<div class="qtop"><span>Вопрос ${quiz.i+1} из ${n}</span>${dots}</div><p class="q">${c.q}</p>${c.sub?`<p class="qsub">${c.sub}</p>`:''}
+  <div class="opts">${c.o.map((o,j)=>`<button data-a="${j}" ${pk!=null?'disabled':''} class="${pk!=null&&o===c.a?'right':pk===j&&o!==c.a?'wrong':''}">${o}</button>`).join('')}</div>
+  <div class="qfoot"><span class="fb ${pk==null?'':c.o[pk]===c.a?'ok':'no'}">${pk==null?'':c.o[pk]===c.a?'Верно!':'Правильно: '+c.a}</span>${pk!=null?`<button class="btn pri" data-q="go">${quiz.i+1<n?'Дальше':'Результат'}</button>`:''}</div>`;
+}
+$('quiz').onclick=e=>{
+  const b=e.target.closest('[data-q],[data-a]');if(!b)return;
+  if(b.dataset.q==='start'){quiz=buildQuiz()}
+  else if(b.dataset.q==='nextday'){go(st.day+1);$('deck').scrollIntoView({behavior:'smooth',block:'center'});return}
+  else if(b.dataset.q==='go'){quiz.picked=null;if(quiz.i+1<quiz.qs.length)quiz.i++;else{quiz.done=true;const prev=st.tests[st.day];if(!prev||quiz.score>=prev.s)st.tests[st.day]={s:quiz.score,t:quiz.qs.length,d:TODAY};st.act[TODAY]=1;save();renderStatsAll()}}
+  else if(b.dataset.a!=null&&quiz.picked==null){const j=+b.dataset.a,ok=quiz.qs[quiz.i].o[j]===quiz.qs[quiz.i].a;quiz.picked=j;quiz.res[quiz.i]=ok;if(ok)quiz.score++}
+  renderQuiz();
+};
+
+function drawChart(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const data=series(),m={l:34,r:44,t:24,b:28},mx=Math.max(10,Math.ceil(Math.max(...data.map(d=>d.v))/10)*10);
+  const x=i=>m.l+i*(W-m.l-m.r)/(data.length-1),y=v=>H-m.b-v/mx*(H-m.t-m.b);
+  const pts=data.map((d,i)=>`${x(i).toFixed(1)},${y(d.v).toFixed(1)}`);
+  const area=`M${x(0)},${y(0)} L${pts.join(' L')} L${x(data.length-1)},${y(0)} Z`;
+  const step=W<520?4:2;
+  const ticks=[0,mx/2,mx].map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join('');
+  const xl=data.map((d,i)=>(i===data.length-1||(data.length-1-i)%step===0)?`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i===data.length-1?'сегодня':d.d.slice(8)+'.'+d.d.slice(5,7)}</text>`:'').join('');
+  const L=data[data.length-1];
+  s.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--g)" stop-opacity=".35"/><stop offset="1" stop-color="var(--g)" stop-opacity=".03"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#ga)"/><path d="M${pts.join(' L')}" fill="none" stroke="var(--g)" stroke-width="3" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="${first?'ln':''}"/><circle cx="${x(data.length-1)}" cy="${y(L.v)}" r="6" fill="var(--g)" stroke="var(--card)" stroke-width="3"/><text class="lab" x="${x(data.length-1)}" y="${y(L.v)-14}" text-anchor="middle">${L.v}</text>${xl}`;
+  first=false;
+}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
+
+function renderProgress(){
+  const n=kCount(),i=level(n),cur=LV[i],nx=LV[i+1];
+  $('lvBig').textContent=cur[1];$('lvName').textContent=cur[2];$('sLvl').textContent=cur[1];
+  const pct=nx?(n-cur[0])/(nx[0]-cur[0])*100:100;
+  requestAnimationFrame(()=>{$('lvBar').style.width=pct.toFixed(1)+'%'});
+  $('lvNext').textContent=nx?`Ещё ${nx[0]-n} глаголов до уровня ${nx[1]}`:'Все 290 глаголов выучены';
+  $('ladder').innerHTML=LV.map((l,j)=>j===i?`<b>${l[1]}</b>`:`<span>${l[1]}</span>`).join('');
+  $('kStreak').textContent=streak();
+  const ts=Object.values(st.tests);$('kTest').textContent=ts.length?Math.round(ts.reduce((a,t)=>a+t.s/t.t,0)/ts.length*100)+'%':'—';
+  $('kWeek').textContent=weekPts();
+  drawChart();
+}
+function renderBoard(){
+  const me={n:'Вы',c:'var(--g)',week:weekPts(),all:kCount(),streak:streak(),me:true};
+  const rows=[...FR,...st.friends.map(f=>({n:f,c:'#7a857d',week:0,all:0,streak:0,pend:true})),me].sort((a,b)=>b[board]-a[board]);
+  const top=Math.max(1,...rows.map(r=>r[board]));
+  $('board').innerHTML=rows.map((r,i)=>`<div class="fr ${r.me?'me':''}"><span class="rk">${i+1}</span><span class="av" style="--c:${r.c}">${esc(r.n[0].toUpperCase())}</span><span class="nm"><b>${esc(r.n)}</b><span>${r.pend?'приглашение отправлено':r.streak+' дн. подряд · '+r.all+' глаголов'}</span></span><span class="track" style="--c:${r.c}"><i style="width:${(r[board]/top*100).toFixed(1)}%"></i></span><span class="pts">${r[board]}<span class="hint"> ${board==='week'?'очк.':'гл.'}</span></span></div>`).join('');
+}
+function renderMap(){
+  $('map').innerHTML=Array.from({length:DAYS},(_,i)=>{const d=i+1,n=V.filter(v=>v.day===d&&st.known[v.de]).length;return`<button data-d="${d}" class="${n===5?'full':n?'half':''} ${st.tests[d]?'tst':''} ${d===st.day?'cur':''}" aria-label="День ${d}">${d}</button>`}).join('');
+}
+function renderStats(){
+  $('sDay').textContent=st.day;$('sDayOf').textContent='день из '+DAYS;
+  $('sKnown').textContent=kCount();$('sKnownOf').textContent='знаю из '+V.length;
+  $('dayLbl').textContent='День '+st.day;$('prev').disabled=st.day===1;$('next').disabled=st.day===DAYS;
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  const r=V.filter(v=>!q||v.de.toLowerCase().includes(q)||v.ru.toLowerCase().includes(q));
+  $('tb').innerHTML=r.map(v=>`<tr><td class="n">${v.day}</td><td class="v">${v.de}</td><td>${v.ru}</td><td>${v.past}</td></tr>`).join('');
+  $('qCount').textContent=r.length+' из '+V.length;
+}
+function renderStatsAll(){renderMap();renderStats();renderProgress();renderBoard()}
+function all(){renderDeck();renderBlocks();renderQuiz();renderStatsAll()}
+function go(d){st.day=Math.min(DAYS,Math.max(1,d));open={};quiz=null;save();all()}
+
+$('prev').onclick=()=>go(st.day-1);
+$('next').onclick=()=>go(st.day+1);
+$('flipAll').onclick=()=>{const f=[...document.querySelectorAll('.flip')];const on=!f.every(b=>b.classList.contains('on'));f.forEach(b=>b.classList.toggle('on',on))};
+$('deck').onclick=e=>{const f=e.target.closest('[data-f]'),k=e.target.closest('[data-k]'),s=e.target.closest('[data-s]');
+  if(f)f.classList.toggle('on');
+  if(s)say(s.dataset.s);
+  if(k){st.known[k.dataset.k]=!st.known[k.dataset.k];st.hist[TODAY]=kCount();st.act[TODAY]=1;save();renderDeck();renderStatsAll()}};
+$('blocks').onclick=e=>{const o=e.target.closest('[data-o]'),s=e.target.closest('[data-s]');
+  if(o){open[o.dataset.o]=true;renderBlocks()}
+  if(s)say(s.dataset.s)};
+const setMode=m=>{mode=m;open={};$('mRu').classList.toggle('on',m==='ru');$('mDe').classList.toggle('on',m==='de');renderBlocks()};
+$('mRu').onclick=()=>setMode('ru');
+$('mDe').onclick=()=>setMode('de');
+$('showAll').onclick=()=>{today().forEach(v=>{if(S[v.de])S[v.de].forEach((_,i)=>open[v.de+i]=true)});renderBlocks()};
+const setBoard=b=>{board=b;$('bWeek').classList.toggle('on',b==='week');$('bAll').classList.toggle('on',b==='all');renderBoard()};
+$('bWeek').onclick=()=>setBoard('week');
+$('bAll').onclick=()=>setBoard('all');
+$('addF').onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim();if(!n)return;st.friends.push(n);$('fName').value='';save();renderBoard()};
+$('reset').onclick=()=>{st={known:{},day:1,hist:{},act:{},tests:{},friends:st.friends};quiz=null;open={};save();all()};
+$('map').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(+b.dataset.d);window.scrollTo({top:0,behavior:'smooth'})}};
+$('q').oninput=renderList;
+all();renderList();
+}
+</script>
+</body>
+</html>
