@@ -54,3 +54,8 @@ create policy "own profile: create" on public.profiles
 drop policy if exists "own profile: update" on public.profiles;
 create policy "own profile: update" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- Signed-in users may work with the table (rows are still limited by the policies above).
+-- New Supabase projects do not grant this by default. Anonymous visitors get no access.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
