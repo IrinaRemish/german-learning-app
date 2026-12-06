@@ -6,8 +6,8 @@
 <title>Пять глаголов в день</title>
 <meta name="description" content="Каждый день пять немецких глаголов: карточки, фразы в трёх временах и контрольная. A2–B1.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#dcefd7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1a281e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dcefd7">
+<meta name="color-scheme" content="light only">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,8 +25,45 @@
    COLOUR pale sage band, white cards with warm gold backs, deep green accent, soft red only for mistakes
    TYPE Roboto Condensed (DIN-like signage) + Inter, both with Cyrillic
    LAYOUT green band with title, stats, five cards; then sentences, test, progress, friends; phone: cards swipe */
-:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#121612);--ink:light-dark(#15211a,#ecf1ea);--mute:light-dark(#5a6a60,#a9b7ad);--band:light-dark(#dcefd7,#1a281e);--g:light-dark(#2d7a4c,#7cc896);--gold:#f6c945;--card:light-dark(#fff,#1c231d);--line:light-dark(#dbe5d7,#2f3a31);--soft:light-dark(#f0f6ec,#182019);--bad:light-dark(#c2412d,#f08a76)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:light only;--bg:#fbfcf8;--ink:#15211a;--mute:#5a6a60;--band:#dcefd7;--g:#2d7a4c;--gold:#f6c945;--card:#fff;--line:#dbe5d7;--soft:#f0f6ec;--bad:#c2412d}
+.ov{position:fixed;inset:0;z-index:50;background:var(--band);overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) 16px max(24px,env(safe-area-inset-bottom,0px))}
+.ov[hidden]{display:none}
+.onb{max-width:620px;margin:0 auto;background:var(--card);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 20px 50px -30px rgba(20,60,30,.5)}
+.onb h1{font-size:clamp(30px,5vw,40px)}
+.fld{display:grid;gap:6px;margin-top:16px}
+.fld label{font-weight:600;font-size:15px}
+.fld input{font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;-webkit-appearance:none;appearance:none}
+.fld input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.avs{display:grid;grid-template-columns:repeat(5,minmax(0,64px));gap:10px;margin-top:8px}
+.avs button{aspect-ratio:1;min-height:44px;padding:0;border-radius:50%;border:3px solid transparent;background:var(--c);font-size:clamp(24px,6vw,32px);line-height:1;display:grid;place-items:center;transition:transform .15s}
+.avs button:hover{transform:scale(1.08)}
+.avs button.on{border-color:var(--ink);transform:scale(1.08)}
+.okrow{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:15px}
+.okrow input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--g);flex:none}
+.since{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+.mebar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.mebar .av{width:40px;height:40px;font-size:22px}
+.mebar b{font-size:17px}
+.av.emo{color:inherit;font-size:24px;line-height:1}
+.profile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.profile .av{width:88px;height:88px;font-size:48px}
+.pname{font:700 clamp(26px,3vw,32px)/1.1 "Roboto Condensed",sans-serif}
+.pmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:18px}
+.pmeta div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.pmeta b{display:block;font:700 22px/1.1 "Roboto Condensed",sans-serif}
+.pmeta span{font-size:13px;color:var(--mute)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.share{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.sbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--g);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -10px rgba(20,60,30,.7);transition:transform .15s}
+.sbtn:hover{transform:scale(1.08)}
+.sbtn svg{width:24px;height:24px}
+.smenu{display:none;gap:8px;flex-wrap:wrap}
+.smenu.on{display:flex}
+.smenu a,.smenu button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;font-weight:500}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.profile{grid-template-columns:auto minmax(0,1fr)}.profile .pbtns{grid-column:1/-1}.profile .av{width:64px;height:64px;font-size:36px}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -144,7 +181,7 @@ h2{font-size:clamp(28px,3.4vw,38px)}
 .nm span{font-size:13px;color:var(--mute)}
 .track{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
 .track i{display:block;height:100%;border-radius:5px;background:var(--c);transition:width .8s cubic-bezier(.3,.7,.3,1)}
-.pts{font:700 22px "Roboto Condensed",sans-serif;white-space:nowrap;text-align:right}
+.pts{font:700 22px "Roboto Condensed",sans-serif;white-space:nowrap;text-align:right;min-width:5.2em}
 .add{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .add input,.find input{font-size:16px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:min(100%,320px)}
 .how{background:var(--soft)}
@@ -176,8 +213,27 @@ footer{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
+<div class="ov" id="onb" hidden>
+  <form class="onb" id="onbF" novalidate>
+    <h1 id="onbTitle">Давай познакомимся</h1>
+    <p class="sub" id="onbSub">Здесь учатся настоящие люди. Укажи свои данные: по ним тебя узнают друзья в рейтинге.</p>
+    <div class="two">
+      <div class="fld"><label for="pName">Имя</label><input id="pName" autocomplete="given-name" maxlength="40" placeholder="Например, Ирина"><span class="err" id="eName"></span></div>
+      <div class="fld"><label for="pSurname">Фамилия</label><input id="pSurname" autocomplete="family-name" maxlength="40" placeholder="Например, Ремиш"><span class="err" id="eSurname"></span></div>
+      <div class="fld"><label for="pNick">Никнейм</label><input id="pNick" autocomplete="username" maxlength="20" placeholder="например, irina_de" autocapitalize="off" spellcheck="false"><span class="err" id="eNick"></span></div>
+      <div class="fld"><label for="pBirth">Дата рождения</label><input id="pBirth" type="date" autocomplete="bday"><span class="err" id="eBirth"></span></div>
+    </div>
+    <div class="fld"><label>Выбери аватарку</label><div class="avs" id="avs" role="radiogroup" aria-label="Аватарка"></div><span class="err" id="eAv"></span></div>
+    <div class="since" id="since"></div>
+    <label class="okrow"><input type="checkbox" id="pOk"><span>Подтверждаю, что указываю свои настоящие имя, фамилию и дату рождения.</span></label>
+    <span class="err" id="eOk"></span>
+    <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="onbGo">Начать обучение</button><button class="btn" type="button" id="onbCancel" hidden>Отмена</button></div>
+  </form>
+</div>
+
 <header class="band top">
   <div class="wrap">
+    <div class="mebar" id="mebar"></div>
     <div class="head">
       <div>
         <h1>Пять глаголов в день</h1>
@@ -226,6 +282,25 @@ footer{color:var(--mute);font-size:14px}
   </div>
 </section>
 
+<section class="band" id="account">
+  <div class="wrap">
+    <h2>Мой аккаунт</h2>
+    <div class="panel" style="margin-top:20px">
+      <div class="profile">
+        <span class="av emo" id="pAv"></span>
+        <div><div class="pname" id="pFull"></div><div class="hint" id="pNickL"></div></div>
+        <div class="pbtns"><button class="btn" id="editP">Изменить профиль</button><button class="btn" id="reset">Сбросить прогресс</button></div>
+      </div>
+      <div class="pmeta">
+        <div><b id="mBirth"></b><span>дата рождения</span></div>
+        <div><b id="mSince"></b><span>начало обучения</span></div>
+        <div><b id="mDays"></b><span>дней в обучении</span></div>
+        <div><b id="mInv">0</b><span>приглашений отправлено</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <div class="bar">
@@ -233,7 +308,6 @@ footer{color:var(--mute);font-size:14px}
         <h2>Твой прогресс</h2>
         <p class="sub">Уровень растёт с каждым выученным глаголом. График показывает, сколько глаголов ты знаешь, день за днём.</p>
       </div>
-      <button class="btn" id="reset">Начать с нуля</button>
     </div>
     <div class="prog">
       <div class="panel">
@@ -268,11 +342,12 @@ footer{color:var(--mute);font-size:14px}
       </div>
     </div>
     <div class="board" id="board"></div>
-    <form class="add" id="addF">
-      <input id="fName" placeholder="Имя или e-mail друга" aria-label="Имя или e-mail друга" maxlength="40">
-      <button class="btn pri" type="submit">Пригласить</button>
-    </form>
-    <p class="hint">Друзья и их результаты здесь для примера. В приложении рейтинг будет общим через аккаунты.</p>
+    <div class="share">
+      <button class="sbtn" id="shareB" aria-label="Пригласить друга" title="Пригласить друга"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+      <div><b>Пригласить друга</b><div class="hint" id="invL">Отправь приглашение в Telegram, WhatsApp или любой мессенджер</div></div>
+      <div class="smenu" id="smenu"><a id="sTg" href="#" target="_blank" rel="noopener">Telegram</a><a id="sWa" href="#" target="_blank" rel="noopener">WhatsApp</a><button id="sCopy" type="button">Скопировать ссылку</button></div>
+    </div>
+    <p class="hint">Строки с пометкой «пример» показывают, как будет выглядеть рейтинг. Результаты настоящих друзей появятся, когда подключим общий сервер.</p>
   </div>
 </section>
 
@@ -300,7 +375,7 @@ footer{color:var(--mute);font-size:14px}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Концепт. Пример: первые три дня уже пройдены. Предложения подготовлены для дней 1–4; прогресс хранится только в этом браузере.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Предложения подготовлены для дней 1–4. Профиль и прогресс хранятся на этом устройстве.</div></footer>
 
 <script src="data.js"></script>
 <script>
@@ -313,19 +388,20 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
 const TODAY=ds(new Date());
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LV=[[0,'Старт','первые шаги'],[30,'A2.1','базовые бытовые глаголы'],[90,'A2.2','уверенный A2'],[150,'B1.1','начало B1'],[220,'B1.2','уверенный B1'],[290,'B1+','курс пройден']];
-const FR=[{n:'Ольга',c:'#c2652d',week:410,all:61,streak:20},{n:'Анна',c:'#6a5acd',week:340,all:42,streak:12},{n:'Михаил',c:'#2b7fa8',week:210,all:28,streak:5},{n:'Дмитрий',c:'#8a6d1f',week:90,all:9,streak:2}];
+const AV=[['🦊','#ffd9c2'],['🐻','#ead7c2'],['🐼','#e4e7e4'],['🐨','#d9dee5'],['🐯','#ffe0b0'],['🦁','#fbe3a6'],['🐮','#f3e3e3'],['🐷','#ffd6e0'],['🐸','#d4efc7'],['🐵','#ecd9c6'],['🐧','#d6e4f0'],['🦉','#e6dccb'],['🐺','#dcdfe6'],['🦄','#eadcf7'],['🐝','#fff1a8'],['🐞','#ffd2cc'],['🐢','#d2efd9'],['🐙','#f7d4e8'],['🦋','#d3e6fb'],['🐬','#cdebf5'],['🐳','#d0e2f7'],['🦒','#fbe8bf'],['🦔','#eadfd3'],['🐰','#f2e6f2'],['🐱','#fde7c8']];
+const FR=[{n:'Ольга',a:18,c:'#c2652d',week:410,all:61,streak:20},{n:'Анна',a:23,c:'#6a5acd',week:340,all:42,streak:12},{n:'Михаил',a:1,c:'#2b7fa8',week:210,all:28,streak:5},{n:'Дмитрий',a:12,c:'#8a6d1f',week:90,all:9,streak:2}];
+const APP='https://irinaremish.github.io/german-learning-app/';
+const fresh=()=>({known:{},day:1,hist:{},act:{},tests:{}});
+const parseD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>parseD(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+const plural=(n,f)=>{const a=n%10,b=n%100;return f[a===1&&b!==11?0:a>=2&&a<=4&&(b<10||b>=20)?1:2]};
+const ageOf=s=>{const b=parseD(s),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
 
-let st;
-function seed(){
-  const k={};V.filter(v=>v.day<=3).forEach(v=>k[v.de]=true);
-  const h={},act={},vals=[0,0,0,2,5,5,5,7,10,10,12,15,15];
-  vals.forEach((v,i)=>{const d=ds(ago(13-i));h[d]=v;if(i>2)act[d]=1});
-  return{known:k,day:4,hist:h,act,tests:{1:{s:9,t:10,d:ds(ago(6))},2:{s:10,t:10,d:ds(ago(4))},3:{s:8,t:10,d:ds(ago(1))}},friends:[]};
-}
-try{st=JSON.parse(localStorage.getItem('fv2')||'null')}catch(e){}
-if(!st||!st.known)st=seed();
+let st,me=null;
+try{st=JSON.parse(localStorage.getItem('fv3')||'null');me=JSON.parse(localStorage.getItem('fv-me')||'null')}catch(e){}
+if(!st||!st.known)st=fresh();
 let mode='ru',open={},board='week',quiz=null,first=true;
-const save=()=>{try{localStorage.setItem('fv2',JSON.stringify(st))}catch(e){}};
+const save=()=>{try{localStorage.setItem('fv3',JSON.stringify(st));if(me)localStorage.setItem('fv-me',JSON.stringify(me))}catch(e){}};
 const say=t=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,''));u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const bold=t=>t.replace(/\*(.+?)\*/g,'<b>$1</b>');
 const today=()=>V.filter(v=>v.day===st.day);
@@ -375,7 +451,7 @@ function buildQuiz(){
 function renderQuiz(){
   const best=st.tests[st.day];
   $('testTitle').textContent='Контрольная дня '+st.day;
-  if(!quiz){$('quiz').innerHTML=`<p class="q">Готов проверить пять глаголов дня?</p><p class="qsub">${best?`Твой лучший результат: ${best.s} из ${best.t}.`:'Ты ещё не проходил эту контрольную.'}</p><div class="qfoot" style="margin-top:18px"><button class="btn pri" data-q="start">${best?'Пройти ещё раз':'Начать контрольную'}</button></div>`;return}
+  if(!quiz){$('quiz').innerHTML=`<p class="q">Готов проверить пять глаголов дня?</p><p class="qsub">${best?`Твой лучший результат: ${best.s} из ${best.t}.`:'Эта контрольная ещё не пройдена.'}</p><div class="qfoot" style="margin-top:18px"><button class="btn pri" data-q="start">${best?'Пройти ещё раз':'Начать контрольную'}</button></div>`;return}
   const Q=quiz.qs,n=Q.length;
   const dots=`<div class="dots">${Q.map((_,j)=>`<i class="${quiz.res[j]===true?'ok':quiz.res[j]===false?'no':j===quiz.i&&!quiz.done?'now':''}"></i>`).join('')}</div>`;
   if(quiz.done){
@@ -423,10 +499,10 @@ function renderProgress(){
   drawChart();
 }
 function renderBoard(){
-  const me={n:'Вы',c:'var(--g)',week:weekPts(),all:kCount(),streak:streak(),me:true};
-  const rows=[...FR,...st.friends.map(f=>({n:f,c:'#7a857d',week:0,all:0,streak:0,pend:true})),me].sort((a,b)=>b[board]-a[board]);
+  const mine={n:me?me.name+' (@'+me.nick+')':'Вы',a:me?me.av:0,c:'var(--g)',week:weekPts(),all:kCount(),streak:streak(),me:true};
+  const rows=[...FR,mine].sort((a,b)=>b[board]-a[board]);
   const top=Math.max(1,...rows.map(r=>r[board]));
-  $('board').innerHTML=rows.map((r,i)=>`<div class="fr ${r.me?'me':''}"><span class="rk">${i+1}</span><span class="av" style="--c:${r.c}">${esc(r.n[0].toUpperCase())}</span><span class="nm"><b>${esc(r.n)}</b><span>${r.pend?'приглашение отправлено':r.streak+' дн. подряд · '+r.all+' глаголов'}</span></span><span class="track" style="--c:${r.c}"><i style="width:${(r[board]/top*100).toFixed(1)}%"></i></span><span class="pts">${r[board]}<span class="hint"> ${board==='week'?'очк.':'гл.'}</span></span></div>`).join('');
+  $('board').innerHTML=rows.map((r,i)=>`<div class="fr ${r.me?'me':''}"><span class="rk">${i+1}</span><span class="av emo" style="--c:${AV[r.a][1]}">${AV[r.a][0]}</span><span class="nm"><b>${esc(r.n)}${r.me?'':'<span class="tag">пример</span>'}</b><span>${r.streak} ${plural(r.streak,['день','дня','дней'])} подряд · ${r.all} ${plural(r.all,['глагол','глагола','глаголов'])}</span></span><span class="track" style="--c:${r.c}"><i style="width:${(r[board]/top*100).toFixed(1)}%"></i></span><span class="pts">${r[board]}<span class="hint"> ${board==='week'?'очк.':'гл.'}</span></span></div>`).join('');
 }
 function renderMap(){
   $('map').innerHTML=Array.from({length:DAYS},(_,i)=>{const d=i+1,n=V.filter(v=>v.day===d&&st.known[v.de]).length;return`<button data-d="${d}" class="${n===5?'full':n?'half':''} ${st.tests[d]?'tst':''} ${d===st.day?'cur':''}" aria-label="День ${d}">${d}</button>`}).join('');
@@ -443,7 +519,7 @@ function renderList(){
   $('qCount').textContent=r.length+' из '+V.length;
 }
 function renderStatsAll(){renderMap();renderStats();renderProgress();renderBoard()}
-function all(){renderDeck();renderBlocks();renderQuiz();renderStatsAll()}
+function all(){renderMe();renderDeck();renderBlocks();renderQuiz();renderStatsAll()}
 function go(d){st.day=Math.min(DAYS,Math.max(1,d));open={};quiz=null;save();all()}
 
 $('prev').onclick=()=>go(st.day-1);
@@ -463,11 +539,74 @@ $('showAll').onclick=()=>{today().forEach(v=>{if(S[v.de])S[v.de].forEach((_,i)=>
 const setBoard=b=>{board=b;$('bWeek').classList.toggle('on',b==='week');$('bAll').classList.toggle('on',b==='all');renderBoard()};
 $('bWeek').onclick=()=>setBoard('week');
 $('bAll').onclick=()=>setBoard('all');
-$('addF').onsubmit=e=>{e.preventDefault();const n=$('fName').value.trim();if(!n)return;st.friends.push(n);$('fName').value='';save();renderBoard()};
-$('reset').onclick=()=>{st={known:{},day:1,hist:{},act:{},tests:{},friends:st.friends};quiz=null;open={};save();all()};
+$('reset').onclick=()=>{st=fresh();quiz=null;open={};save();all()};
+
+// Profile: name, surname, nickname, birth date, avatar; the start date is fixed on first sign-up.
+let pickAv=null;
+function renderAvs(){$('avs').innerHTML=AV.map((a,i)=>`<button type="button" role="radio" aria-checked="${i===pickAv}" aria-label="Аватарка ${i+1}" data-av="${i}" class="${i===pickAv?'on':''}" style="--c:${a[1]}">${a[0]}</button>`).join('')}
+$('avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){pickAv=+b.dataset.av;renderAvs();$('eAv').textContent=''}};
+function openOnb(edit){
+  pickAv=edit&&me?me.av:null;
+  $('pName').value=edit&&me?me.name:'';$('pSurname').value=edit&&me?me.surname:'';$('pNick').value=edit&&me?me.nick:'';$('pBirth').value=edit&&me?me.birth:'';$('pOk').checked=!!(edit&&me);
+  $('pBirth').max=ds(ago(365*6));$('pBirth').min=ds(ago(365*100));
+  $('onbTitle').textContent=edit?'Мой профиль':'Давай познакомимся';
+  $('onbGo').textContent=edit?'Сохранить':'Начать обучение';
+  $('onbCancel').hidden=!edit;
+  $('since').innerHTML=`Дата начала обучения: <b>${fmtD(edit&&me?me.since:TODAY)}</b>. Фиксируется автоматически.`;
+  document.querySelectorAll('.onb .err').forEach(x=>x.textContent='');document.querySelectorAll('.onb input').forEach(x=>x.removeAttribute('aria-invalid'));
+  renderAvs();$('onb').hidden=false;document.body.style.overflow='hidden';
+  if(!edit)setTimeout(()=>$('pName').focus(),50);
+}
+const closeOnb=()=>{$('onb').hidden=true;document.body.style.overflow=''};
+$('onbCancel').onclick=closeOnb;
+$('onbF').onsubmit=e=>{
+  e.preventDefault();
+  const cap=s=>s.trim().replace(/\s+/g,' ').replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase());
+  const name=cap($('pName').value),sur=cap($('pSurname').value),nick=$('pNick').value.trim().replace(/^@/,''),birth=$('pBirth').value;
+  const real=/^[A-Za-zА-Яа-яЁёÄÖÜäöüß' -]{2,40}$/;
+  const errs={eName:real.test(name)?'':'Укажи настоящее имя буквами, от 2 символов',eSurname:real.test(sur)?'':'Укажи настоящую фамилию буквами, от 2 символов',
+    eNick:/^[A-Za-z0-9_.]{3,20}$/.test(nick)?'':'3–20 символов: латинские буквы, цифры, _ или точка',
+    eBirth:!birth?'Укажи дату рождения':(ageOf(birth)<6||ageOf(birth)>100)?'Проверь дату рождения':'',
+    eAv:pickAv==null?'Выбери аватарку':'',eOk:$('pOk').checked?'':'Подтверди, что данные настоящие'};
+  const ids={eName:'pName',eSurname:'pSurname',eNick:'pNick',eBirth:'pBirth'};
+  let firstBad=null;
+  for(const k in errs){$(k).textContent=errs[k];if(ids[k])$(ids[k]).setAttribute('aria-invalid',errs[k]?'true':'false');if(errs[k]&&!firstBad)firstBad=ids[k]||k}
+  if(firstBad){$(firstBad).scrollIntoView({block:'center',behavior:'smooth'});return}
+  const isNew=!me;
+  me={name,surname:sur,nick,birth,av:pickAv,since:me?me.since:TODAY,inv:me?me.inv:0};
+  if(isNew){st=fresh();quiz=null;open={}}
+  save();closeOnb();all();
+};
+function renderMe(){
+  if(!me){$('mebar').innerHTML='';return}
+  const a=AV[me.av];
+  $('mebar').innerHTML=`<span class="av emo" style="--c:${a[1]}">${a[0]}</span><b>Привет, ${esc(me.name)}!</b><span class="hint">@${esc(me.nick)}</span>`;
+  $('pAv').style.setProperty('--c',a[1]);$('pAv').textContent=a[0];
+  $('pFull').textContent=me.name+' '+me.surname;$('pNickL').textContent='@'+me.nick;
+  const age=ageOf(me.birth);$('mBirth').textContent=fmtD(me.birth)+` (${age} ${plural(age,['год','года','лет'])})`;
+  $('mSince').textContent=fmtD(me.since);
+  $('mDays').textContent=Math.max(1,Math.round((parseD(TODAY)-parseD(me.since))/864e5)+1);
+  $('mInv').textContent=me.inv||0;
+  $('invL').textContent=me.inv?`Отправлено приглашений: ${me.inv}. Пригласи ещё через Telegram, WhatsApp или любой мессенджер`:'Отправь приглашение в Telegram, WhatsApp или любой мессенджер';
+}
+$('editP').onclick=()=>openOnb(true);
+
+// Invite: the system share sheet (iPhone, Mac, Windows) or Telegram / WhatsApp / copy link.
+const invText=()=>`${me?me.name:'Я'} приглашает тебя учить немецкий вместе: пять глаголов в день, карточки и контрольные. Присоединяйся!`;
+const countInv=()=>{if(!me)return;me.inv=(me.inv||0)+1;save();renderMe()};
+$('sTg').href='#';
+const setLinks=()=>{$('sTg').href='https://t.me/share/url?url='+encodeURIComponent(APP)+'&text='+encodeURIComponent(invText());$('sWa').href='https://wa.me/?text='+encodeURIComponent(invText()+' '+APP)};
+$('shareB').onclick=async()=>{
+  setLinks();
+  if(navigator.share){try{await navigator.share({title:'Пять глаголов в день',text:invText(),url:APP});countInv();return}catch(err){if(err&&err.name==='AbortError')return}}
+  $('smenu').classList.toggle('on');
+};
+$('sTg').onclick=countInv;$('sWa').onclick=countInv;
+$('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(invText()+' '+APP);$('sCopy').textContent='Скопировано';countInv()}catch(e){$('sCopy').textContent=APP}setTimeout(()=>$('sCopy').textContent='Скопировать ссылку',2500)};
 $('map').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(+b.dataset.d);window.scrollTo({top:0,behavior:'smooth'})}};
 $('q').oninput=renderList;
 all();renderList();
+if(!me)openOnb(false);
 
 // Install as an app: Windows/Android (Edge, Chrome) use the browser prompt; iPhone, iPad and Mac Safari get steps.
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
