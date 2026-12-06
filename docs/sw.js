@@ -1,6 +1,6 @@
 // Offline support: app files are cached on install; Google Fonts are cached on first use.
-const CACHE = 'fv-v2';
-const APP = ['./', 'index.html', 'data.js', 'manifest.webmanifest',
+const CACHE = 'fv-v3';
+const APP = ['./', 'index.html', 'data.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || url.hostname === 'cdn.jsdelivr.net';
   if (url.origin === location.origin) {
     // Network first, so updates arrive when online; cache when offline.
     e.respondWith(fetch(req).then(res => {

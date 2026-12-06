@@ -22,6 +22,8 @@
 - `docs/index.html` — приложение (интерфейс и логика)
 - `docs/data.js` — словарь глаголов и фразы
 - `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/` — установка как приложение и офлайн-режим
+- `docs/config.js` — подключение к Supabase (вход по почте с кодом, облачный профиль и прогресс)
+- `supabase/schema.sql` — таблица профилей и правила доступа; настройка — в [SETUP.md](SETUP.md)
 - GitHub Pages публикует папку `docs/` из ветки `main` (Settings → Pages)
 
 ## Запуск локально
