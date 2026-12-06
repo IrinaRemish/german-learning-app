@@ -2,8 +2,20 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Пять глаголов в день</title>
+<meta name="description" content="Каждый день пять немецких глаголов: карточки, фразы в трёх временах и контрольная. A2–B1.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#dcefd7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a281e" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="5 глаголов">
+<meta name="application-name" content="5 глаголов">
+<meta name="msapplication-TileColor" content="#2d7a4c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -16,9 +28,16 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#121612);--ink:light-dark(#15211a,#ecf1ea);--mute:light-dark(#5a6a60,#a9b7ad);--band:light-dark(#dcefd7,#1a281e);--g:light-dark(#2d7a4c,#7cc896);--gold:#f6c945;--card:light-dark(#fff,#1c231d);--line:light-dark(#dbe5d7,#2f3a31);--soft:light-dark(#f0f6ec,#182019);--bad:light-dark(#c2412d,#f08a76)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.verb,.big{font-family:"Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+footer.band{padding-bottom:max(clamp(28px,4vw,56px),env(safe-area-inset-bottom,0px))}
+.top{padding-top:max(clamp(28px,4vw,56px),calc(env(safe-area-inset-top,0px) + 16px))}
+.inst{display:none;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);max-width:640px}
+.inst.on{display:block}
+.inst p{margin:0 0 6px}
+.inst ol{margin:0;padding-left:20px;color:var(--mute)}
 .wrap{max-width:1240px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
@@ -41,9 +60,9 @@ h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
 .deck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:-90px;position:relative}
 .card{display:flex;flex-direction:column;gap:8px}
 .flip{position:relative;height:230px;border:0;padding:0;background:none;perspective:900px;text-align:left;transition:transform .3s}
-.inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,.7,.3,1);-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
 .flip.on .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -14px rgba(20,60,30,.45);transition:box-shadow .3s}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -14px rgba(20,60,30,.45);transition:box-shadow .3s}
 .front{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .back{background:var(--gold);color:#1d1a0c;transform:rotateY(180deg)}
 @media(hover:hover){.card:hover .flip{animation:wig .7s ease both}.card:hover .face{box-shadow:0 2px 0 rgba(0,0,0,.05),0 22px 34px -16px rgba(20,60,30,.55)}}
@@ -175,7 +194,9 @@ footer{color:var(--mute);font-size:14px}
       <span class="day" id="dayLbl">День 1</span>
       <button class="btn" id="next" aria-label="Следующий день">›</button>
       <button class="btn" id="flipAll">Перевернуть все</button>
+      <button class="btn pri" id="install" hidden>Установить приложение</button>
     </div>
+    <div class="inst" id="inst"></div>
     <div class="deck" id="deck"></div>
   </div>
 </header>
@@ -447,6 +468,22 @@ $('reset').onclick=()=>{st={known:{},day:1,hist:{},act:{},tests:{},friends:st.fr
 $('map').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(+b.dataset.d);window.scrollTo({top:0,behavior:'smooth'})}};
 $('q').oninput=renderList;
 all();renderList();
+
+// Install as an app: Windows/Android (Edge, Chrome) use the browser prompt; iPhone, iPad and Mac Safari get steps.
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent,iOS=/iPhone|iPad|iPod/.test(ua)||(ua.includes('Macintosh')&&navigator.maxTouchPoints>1);
+const macSafari=!iOS&&ua.includes('Macintosh')&&/Version\/[\d.]+.*Safari/.test(ua);
+let deferred=null;
+const steps={
+  ios:'<p><b>Установка на iPhone или iPad</b></p><ol><li>Откройте эту страницу в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой вверх).</li><li>Выберите «На экран «Домой»» и нажмите «Добавить».</li></ol>',
+  mac:'<p><b>Установка на Mac</b></p><ol><li>В Safari откройте меню «Файл».</li><li>Выберите «Добавить в Dock».</li><li>Приложение появится в Dock и в Launchpad.</li></ol>'
+};
+if(!standalone){
+  if(iOS||macSafari){$('install').hidden=false;$('install').onclick=()=>$('inst').classList.toggle('on');$('inst').innerHTML=iOS?steps.ios:steps.mac}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false;$('install').onclick=async()=>{deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('install').hidden=true}});
+}
+addEventListener('appinstalled',()=>{$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
 </body>
