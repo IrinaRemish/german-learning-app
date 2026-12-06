@@ -216,9 +216,9 @@ footer{color:var(--mute);font-size:14px}
 <div class="ov" id="onb" hidden>
   <form class="onb" id="authF" novalidate hidden>
     <h1>Вход</h1>
-    <p class="sub">Введи электронную почту: пришлём код для входа. Одна почта — один аккаунт. Если аккаунт уже есть, сразу попадёшь в свой профиль.</p>
+    <p class="sub">Введи электронную почту: пришлём письмо для входа. Одна почта — один аккаунт. Если аккаунт уже есть, сразу попадёшь в свой профиль.</p>
     <div class="fld"><label for="aMail">Электронная почта</label><input id="aMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com"><span class="err" id="eMail"></span></div>
-    <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="aGo">Получить код</button></div>
+    <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="aGo">Получить письмо</button></div>
   </form>
   <form class="onb" id="codeF" novalidate hidden>
     <h1>Проверь почту</h1>
@@ -581,7 +581,7 @@ $('authF').onsubmit=async e=>{
   busy($('aGo'),true,'Отправляем…');
   try{await sendCode();$('cMail').textContent=mail;$('cCode').value='';$('eCode').textContent='';showStep('codeF')}
   catch(err){$('eMail').textContent=err.message}
-  busy($('aGo'),false,'Получить код');
+  busy($('aGo'),false,'Получить письмо');
 };
 $('codeF').onsubmit=async e=>{
   e.preventDefault();
