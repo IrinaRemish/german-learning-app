@@ -221,9 +221,9 @@ footer{color:var(--mute);font-size:14px}
     <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="aGo">Получить код</button></div>
   </form>
   <form class="onb" id="codeF" novalidate hidden>
-    <h1>Код из письма</h1>
-    <p class="sub">Отправили код на <b id="cMail"></b>. Проверь почту и папку «Спам».</p>
-    <div class="fld"><label for="cCode">Код</label><input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="font-size:24px;letter-spacing:.3em;max-width:240px"><span class="err" id="eCode"></span></div>
+    <h1>Проверь почту</h1>
+    <p class="sub">Отправили письмо на <b id="cMail"></b>. Открой его и нажми ссылку <b>Log In</b> или <b>Confirm your mail</b>: приложение откроется, и ты уже будешь внутри. Письма нет — загляни в папку «Спам».</p>
+    <div class="fld"><label for="cCode">Если в письме есть код из цифр, введи его здесь</label><input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="font-size:24px;letter-spacing:.3em;max-width:240px"><span class="err" id="eCode"></span></div>
     <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="cGo">Войти</button><span class="pbtns"><button class="btn" type="button" id="cResend">Отправить ещё раз</button><button class="btn" type="button" id="cBack">Другая почта</button></span></div>
   </form>
   <form class="onb" id="onbF" novalidate hidden>
@@ -419,7 +419,7 @@ let mode='ru',open={},board='week',quiz=null,first=true;
 // Accounts: with Supabase configured (config.js) people sign in by e-mail code and their profile and progress live in the cloud.
 const CFG=window.FV_CONFIG||{};
 let sb=null,user=null,syncT=null;
-try{if(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){sb=null}
+try{if(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}})}catch(e){sb=null}
 const sync=()=>{if(!sb||!user||!me)return;clearTimeout(syncT);syncT=setTimeout(()=>{sb.from('profiles').update({progress:st,invites:me.inv||0}).eq('id',user.id).then(()=>{},()=>{})},1200)};
 const save=()=>{try{localStorage.setItem('fv3',JSON.stringify(st));if(me)localStorage.setItem('fv-me',JSON.stringify(me))}catch(e){}sync()};
 const say=t=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,''));u.lang='de-DE';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
@@ -569,7 +569,7 @@ const fromRow=r=>({name:r.name,nick:r.nick,birth:r.birth,av:r.avatar,since:r.sin
 let mail='',resendAt=0,resendT=null;
 function tickResend(){const left=Math.ceil((resendAt-Date.now())/1000);$('cResend').disabled=left>0;$('cResend').textContent=left>0?`Ещё раз через ${left} с`:'Отправить ещё раз';if(left>0)resendT=setTimeout(tickResend,1000)}
 async function sendCode(){
-  const {error}=await sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:true}});
+  const {error}=await sb.auth.signInWithOtp({email:mail,options:{shouldCreateUser:true,emailRedirectTo:APP}});
   if(error){const m=String(error.message||'');throw new Error(/rate|seconds|many/i.test(m)?'Слишком много попыток. Подожди минуту и попробуй снова.':'Не удалось отправить код. Проверь почту и интернет.')}
   resendAt=Date.now()+60000;clearTimeout(resendT);tickResend();
 }
@@ -597,6 +597,8 @@ $('codeF').onsubmit=async e=>{
 $('cCode').oninput=()=>{const c=$('cCode').value.replace(/\D/g,'');if(c!==$('cCode').value)$('cCode').value=c;if(c.length===6)$('codeF').requestSubmit()};
 $('cResend').onclick=async()=>{try{await sendCode();$('eCode').textContent='Новый код отправлен'}catch(err){$('eCode').textContent=err.message}};
 $('cBack').onclick=()=>showStep('authF');
+// The link in the e-mail signs in the tab it opens; other open tabs of the app follow along.
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&session)setTimeout(()=>{if(!user)afterLogin(session.user).catch(()=>{})},0)});
 async function afterLogin(u){
   user=u;
   const {data,error}=await sb.from('profiles').select('*').eq('id',u.id).maybeSingle();
