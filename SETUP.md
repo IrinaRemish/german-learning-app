@@ -109,3 +109,63 @@
 1. Зарегистрируйтесь на https://resend.com (бесплатно до 3000 писем в месяц).
 2. В Supabase: **Authentication** → **Emails** → **SMTP Settings** (Настройки SMTP) → включить **Enable Custom SMTP**.
 3. Данные для заполнения дадим отдельно, когда дойдём до этого шага.
+
+---
+
+# Вход через Google
+
+Нужно создать «ключ» в Google Cloud и вставить его в Supabase. Бесплатно, около 15 минут.
+
+## Шаг G1. Проект в Google Cloud
+
+1. Откройте https://console.cloud.google.com и войдите своим Google-аккаунтом. При первом входе согласитесь с условиями (**Agree and continue**).
+2. Вверху слева, рядом с логотипом Google Cloud, нажмите на выбор проекта (**Select a project**) → **New project** (Новый проект).
+3. **Project name**: `german-learning-app` → **Create** (Создать). Подождите несколько секунд и выберите этот проект в том же меню вверху.
+
+## Шаг G2. Экран согласия (что увидит человек при входе)
+
+1. В строке поиска вверху введите `OAuth consent screen` и откройте его (раздел **Google Auth Platform**).
+2. Нажмите **Get started** (Начать).
+3. **App Information**: **App name** — `Пять глаголов в день`, **User support email** — ваша почта → **Next**.
+4. **Audience**: выберите **External** (Для всех) → **Next**.
+5. **Contact Information**: ваша почта → **Next**.
+6. **Finish**: поставьте галочку согласия → **Continue** → **Create**.
+
+## Шаг G3. Ключ (OAuth Client)
+
+1. Слева в разделе **Google Auth Platform** откройте **Clients** (Клиенты) → **+ Create client** (Создать клиент).
+2. **Application type**: `Web application`.
+3. **Name**: `Supabase`.
+4. **Authorized JavaScript origins** → **+ Add URI**:
+   ```
+   https://irinaremish.github.io
+   ```
+5. **Authorized redirect URIs** → **+ Add URI**:
+   ```
+   https://iwcghybiwghzltrowjnv.supabase.co/auth/v1/callback
+   ```
+6. Нажмите **Create**. Появится окно с **Client ID** и **Client secret**: скопируйте оба (или нажмите **Download JSON**). Окно можно закрыть, значения потом видны в списке клиентов.
+
+⚠️ **Client secret никому не отправляйте**, в том числе в чат. Его нужно вставить только в Supabase (следующий шаг).
+
+## Шаг G4. Открыть вход для всех
+
+1. Слева откройте **Audience** (Аудитория).
+2. В блоке **Publishing status** нажмите **Publish app** (Опубликовать) → **Confirm**.
+   Без этого войти смогут только «тестовые пользователи», добавленные вручную. Проверка Google для нашего приложения не нужна: мы запрашиваем только имя и почту.
+
+## Шаг G5. Включить Google в Supabase
+
+1. В Supabase: **Authentication** → **Sign In / Providers** (Способы входа). Или **Ctrl + K** → `Providers`.
+2. В списке найдите **Google** и нажмите на него.
+3. Включите переключатель **Enable Sign in with Google**.
+4. **Client IDs**: вставьте Client ID из шага G3 (вида `123...apps.googleusercontent.com`).
+5. **Client Secret (for OAuth)**: вставьте Client secret из шага G3.
+6. Ниже указан **Callback URL**: он должен совпадать с адресом из шага G3, пункт 5.
+7. Нажмите **Save** (Сохранить).
+
+## Проверка
+
+Откройте приложение → **Войти через Google** → выберите аккаунт. Новый человек сразу попадает в анкету, где имя уже подставлено из Google.
+
+Если ссылку открыли из Telegram или WhatsApp, Google откажет во входе («disallowed_useragent»). Это ограничение Google для встроенных браузеров: нужно открыть ссылку в Safari или Chrome, приложение подскажет это само.

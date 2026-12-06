@@ -55,6 +55,12 @@
 .pmeta b{display:block;font:700 22px/1.1 "Roboto Condensed",sans-serif}
 .pmeta span{font-size:13px;color:var(--mute)}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;margin-top:20px;border-radius:12px;border:1px solid #c9d3c6;background:#fff;color:#1f1f1f;font:600 16px Inter,-apple-system,"Segoe UI",sans-serif;transition:background .15s,border-color .15s}
+.gbtn:hover{background:#f6f8f5;border-color:#9fb09a}
+.gbtn:disabled{opacity:.6;cursor:default}
+.gbtn svg{width:22px;height:22px;flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:20px 0 8px;color:var(--mute);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .cta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:20px 0 14px;padding:18px 22px;border-radius:18px;background:var(--card);border:2px solid var(--g)}
 .cta>div:nth-child(2){flex:1 1 260px}
 .cta h3{font-size:clamp(21px,2.4vw,26px);margin-bottom:4px}
@@ -222,7 +228,12 @@ footer{color:var(--mute);font-size:14px}
 <div class="ov" id="onb" hidden>
   <form class="onb" id="authF" novalidate hidden>
     <h1>Вход</h1>
-    <p class="sub">Введи электронную почту: пришлём письмо со ссылкой, чтобы подтвердить почту и войти. Одна почта — один аккаунт. Если аккаунт уже есть, попадёшь в свой профиль.</p>
+    <p class="sub">Войди через Google или по электронной почте. Одна почта — один аккаунт. Если аккаунт уже есть, попадёшь в свой профиль.</p>
+    <button class="gbtn" type="button" id="gGo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Войти через Google</span></button>
+    <p class="err" id="eG"></p>
+    <p class="hint" id="inApp" hidden>Ты открыл ссылку внутри мессенджера. Google не разрешает входить из встроенного браузера: нажми «⋯» и выбери «Открыть в браузере» (Safari или Chrome).</p>
+    <div class="or"><span>или по почте</span></div>
+    <p class="hint" style="margin:0">Пришлём письмо со ссылкой, чтобы подтвердить почту и войти.</p>
     <div class="fld"><label for="aMail">Электронная почта</label><input id="aMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com"><span class="err" id="eMail"></span></div>
     <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="aGo">Получить письмо</button></div>
   </form>
@@ -576,6 +587,17 @@ async function sendCode(){
   if(error){const m=String(error.message||'');throw new Error(/rate|seconds|many/i.test(m)?'Слишком много попыток. Подожди немного и попробуй снова.':'Не удалось отправить письмо. Проверь адрес почты и интернет.')}
   resendAt=Date.now()+60000;clearTimeout(resendT);tickResend();
 }
+// Google sign-in: Supabase sends the person to Google and back to the app, already signed in.
+// Google refuses sign-in inside messenger browsers (Telegram, WhatsApp, Instagram...), so say how to get out.
+const inApp=/Telegram|WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(navigator.userAgent);
+$('inApp').hidden=!inApp;
+{const hp=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1));if(hp.get('error_description'))$('eG').textContent='Вход не удался: '+hp.get('error_description').replace(/\+/g,' ')+'. Попробуй ещё раз или войди по почте.'}
+$('gGo').onclick=async()=>{
+  if(!sb)return;
+  $('eG').textContent='';$('gGo').disabled=true;
+  try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP,queryParams:{prompt:'select_account'}}});if(error)throw error}
+  catch(err){$('eG').textContent=/provider is not enabled|Unsupported provider/i.test(String(err&&err.message))?'Вход через Google ещё не включён. Пока войди по почте.':'Не удалось открыть вход через Google. Попробуй ещё раз или войди по почте.';$('gGo').disabled=false}
+};
 $('authF').onsubmit=async e=>{
   e.preventDefault();
   const v=$('aMail').value.trim().toLowerCase();
@@ -615,7 +637,8 @@ function renderAvs(){$('avs').innerHTML=AV.map((a,i)=>`<button type="button" rol
 $('avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){pickAv=+b.dataset.av;renderAvs();$('eAv').textContent=''}};
 function openOnb(edit){
   pickAv=edit&&me?me.av:null;
-  $('pName').value=edit&&me?me.name:'';$('pNick').value=edit&&me?me.nick:'';
+  const gName=(!edit&&user&&user.user_metadata)?String(user.user_metadata.given_name||user.user_metadata.name||user.user_metadata.full_name||'').split(' ')[0]:'';
+  $('pName').value=edit&&me?me.name:gName;$('pNick').value=edit&&me?me.nick:'';
   $('onbMail').hidden=!user;if(user)$('onbMail').innerHTML='Почта подтверждена: <b>'+esc(user.email||'')+'</b>';$('pBirth').value=edit&&me?me.birth:'';$('pOk').checked=!!(edit&&me);
   $('pBirth').max=ds(ago(365*6));$('pBirth').min=ds(ago(365*100));
   $('onbTitle').textContent=edit?'Мой профиль':'Давай познакомимся';
