@@ -59,3 +59,21 @@ create policy "own profile: update" on public.profiles
 -- New Supabase projects do not grant this by default. Anonymous visitors get no access.
 grant usage on schema public to authenticated;
 grant select, insert, update on public.profiles to authenticated;
+
+-- Leaderboard: scores the app keeps up to date, and a function that shows every registered
+-- person's name, nickname, avatar and scores (never e-mail, birth date or progress details).
+alter table public.profiles add column if not exists known  integer not null default 0;
+alter table public.profiles add column if not exists week   integer not null default 0;
+alter table public.profiles add column if not exists streak integer not null default 0;
+
+create or replace function public.leaderboard()
+returns table (id uuid, name text, nick text, avatar smallint, known integer, week integer, streak integer, since date)
+language sql stable security definer set search_path = public as $$
+  select id, name, nick, avatar, known, week, streak, since
+  from public.profiles
+  order by week desc, known desc
+  limit 200
+$$;
+
+revoke all on function public.leaderboard() from public, anon;
+grant execute on function public.leaderboard() to authenticated;
