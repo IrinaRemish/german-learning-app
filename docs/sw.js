@@ -1,5 +1,5 @@
 // Offline support: app files are cached on install; Google Fonts are cached on first use.
-const CACHE = 'fv-v4';
+const CACHE = 'fv-v5';
 const APP = ['./', 'index.html', 'data.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 

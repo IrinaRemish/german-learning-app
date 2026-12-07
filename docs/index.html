@@ -242,11 +242,12 @@ footer{color:var(--mute);font-size:14px}
     <p class="sub">Отправили письмо на <b id="cMail"></b>.</p>
     <ol class="since" style="padding-left:34px;margin:16px 0 0">
       <li>Открой письмо от Supabase. Если его нет во «Входящих», загляни в «Спам».</li>
-      <li>Нажми в письме ссылку <b>Confirm your mail</b> (первый вход) или <b>Log In</b> (повторный вход).</li>
+      <li>Нажми ссылку в письме.</li>
       <li>Откроется приложение: почта подтверждена, и ты уже внутри.</li>
     </ol>
+    <div class="fld" id="cCodeBox" style="margin-top:16px"><label for="cCode">Приложение установлено на телефон? Введи код из письма</label><input id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" spellcheck="false"></div>
     <span class="err" id="eCode"></span>
-    <div class="qfoot" style="margin-top:18px"><span class="pbtns"><button class="btn" type="button" id="cResend">Отправить ещё раз</button><button class="btn" type="button" id="cBack">Другая почта</button></span></div>
+    <div class="qfoot" style="margin-top:18px"><button class="btn pri" type="submit" id="cGo">Войти по коду</button><span class="pbtns"><button class="btn" type="button" id="cResend">Отправить ещё раз</button><button class="btn" type="button" id="cBack">Другая почта</button></span></div>
   </form>
   <form class="onb" id="onbF" novalidate hidden>
     <h1 id="onbTitle">Давай познакомимся</h1>
@@ -600,6 +601,8 @@ $('inApp').hidden=!inApp;
 $('gGo').onclick=async()=>{
   if(!sb)return;
   $('eG').textContent='';$('gGo').disabled=true;
+  // Ask Supabase first: if Google is switched off there, the redirect would only show a bare error page.
+  try{const r=await fetch(CFG.supabaseUrl+'/auth/v1/settings',{headers:{apikey:CFG.supabaseAnonKey}});const s=await r.json();if(s&&s.external&&s.external.google===false){$('eG').textContent='Вход через Google ещё не включён. Пока войди по почте.';$('gGo').disabled=false;return}}catch(e){}
   try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP,queryParams:{prompt:'select_account'}}});if(error)throw error}
   catch(err){$('eG').textContent=/provider is not enabled|Unsupported provider/i.test(String(err&&err.message))?'Вход через Google ещё не включён. Пока войди по почте.':'Не удалось открыть вход через Google. Попробуй ещё раз или войди по почте.';$('gGo').disabled=false}
 };
@@ -609,11 +612,23 @@ $('authF').onsubmit=async e=>{
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('eMail').textContent='Проверь адрес почты';$('aMail').setAttribute('aria-invalid','true');return}
   $('eMail').textContent='';$('aMail').removeAttribute('aria-invalid');mail=v;
   busy($('aGo'),true,'Отправляем…');
-  try{await sendCode();$('cMail').textContent=mail;$('eCode').textContent='';showStep('codeF')}
+  try{await sendCode();$('cMail').textContent=mail;$('eCode').textContent='';$('cCode').value='';showStep('codeF')}
   catch(err){$('eMail').textContent=err.message}
   busy($('aGo'),false,'Получить письмо');
 };
-$('codeF').onsubmit=e=>e.preventDefault();
+// The code from the same e-mail signs in right here: needed in the home-screen app, where the link opens Safari instead.
+// Shown only when the e-mails carry the code (config.js emailCode).
+if(!CFG.emailCode){$('cCodeBox').style.display='none';$('cGo').style.display='none'}
+$('codeF').onsubmit=async e=>{
+  e.preventDefault();
+  if(!CFG.emailCode)return;
+  const code=$('cCode').value.replace(/\D/g,'');
+  if(code.length<6){$('eCode').textContent='Введи код из письма: 6 цифр или больше';return}
+  busy($('cGo'),true,'Проверяем…');$('eCode').textContent='';
+  try{const {data,error}=await sb.auth.verifyOtp({email:mail,token:code,type:'email'});if(error)throw error;if(!user)await afterLogin(data.user)}
+  catch(err){$('eCode').textContent=/expired|invalid/i.test(String(err&&err.message))?'Код неверный или устарел. Нажми «Отправить ещё раз».':'Не удалось войти. Проверь интернет и попробуй ещё раз.'}
+  busy($('cGo'),false,'Войти по коду');
+};
 $('cResend').onclick=async()=>{try{await sendCode();$('eCode').textContent='Письмо отправлено ещё раз'}catch(err){$('eCode').textContent=err.message}};
 $('cBack').onclick=()=>showStep('authF');
 // The link in the e-mail signs in the tab it opens; other open tabs of the app follow along.
@@ -714,6 +729,10 @@ all();
   if(!sb){if(!me)openOnb(false);return}
   let session=null;
   try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  // A saved sign-in that could not be refreshed (no internet at launch) is not a sign-out: keep the profile on
+  // this device and finish signing in once the connection is back. Supabase deletes the saved token on a real sign-out.
+  const saved=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch(e){return false}};
+  if(!session&&me&&saved()){all();addEventListener('online',async()=>{if(user)return;try{const s=(await sb.auth.getSession()).data.session;if(s)await afterLogin(s.user)}catch(e){}},{once:true});return}
   if(!session){me=null;all();showStep('authF');return}
   try{await afterLogin(session.user)}catch(e){if(!me)showStep('authF')}
 })();
