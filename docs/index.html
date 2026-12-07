@@ -395,7 +395,7 @@ footer{color:var(--mute);font-size:14px}
   </div>
 </section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">Предложения подготовлены для дней 1–4.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">290 глаголов, 870 бытовых фраз в трёх временах.</div></footer>
 
 <script src="data.js"></script>
 <script src="config.js"></script>
@@ -440,7 +440,10 @@ const pickVoice=()=>{try{
   deVoice=vs.sort((a,b)=>score(b)-score(a))[0]||null;
 }catch(e){}};
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
-const say=t=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,''));if(deVoice)u.voice=deVoice;u.lang=deVoice?deVoice.lang:'de-DE';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+// One-time hint when the device has no German voice (speech would come out with a foreign accent or not at all).
+let voiceWarned=false;
+const voiceTip=()=>{if(voiceWarned)return;voiceWarned=true;const d=document.createElement('div');d.setAttribute('role','status');d.textContent='На этом устройстве не найден немецкий голос, поэтому произношение может звучать с акцентом. Добавьте немецкий язык в настройках речи устройства или откройте приложение в Safari или Edge. (Нажмите, чтобы закрыть.)';d.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#222;color:#fff;font-size:15px;line-height:1.4;z-index:999;box-shadow:0 6px 24px rgba(0,0,0,.25);cursor:pointer';d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),10000)};
+const say=t=>{try{if(!deVoice){pickVoice();if(!deVoice&&speechSynthesis.getVoices().length)voiceTip()}}catch(e){}try{const u=new SpeechSynthesisUtterance(t.replace(/\*/g,''));if(deVoice)u.voice=deVoice;u.lang=deVoice?deVoice.lang:'de-DE';u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 const bold=t=>t.replace(/\*(.+?)\*/g,'<b>$1</b>');
 const today=()=>V.filter(v=>v.day===st.day);
 const kCount=()=>Object.keys(st.known).filter(k=>st.known[k]).length;
@@ -459,10 +462,10 @@ function renderDeck(){
   </div>`).join('');
 }
 function renderBlocks(){
-  if(!today().some(v=>S[v.de])){$('blocks').innerHTML='<div class="note">В концепте предложения подготовлены для дней 1–4. Карточки и контрольная этого дня уже работают.</div>';return}
+  if(!today().some(v=>S[v.de])){$('blocks').innerHTML='<div class="note">Для этого дня фразы ещё готовятся. Карточки и контрольная уже работают.</div>';return}
   $('blocks').innerHTML=today().map(v=>`<div class="blk"><div><h3>${v.de}</h3><div class="r">${v.ru}</div></div><div class="rows">${S[v.de].map((s,i)=>{
     const id=v.de+i,shown=open[id],q=mode==='ru'?s[1]:bold(s[0]),a=mode==='ru'?bold(s[0]):s[1];
-    return `<div class="row"><div class="chip ${T[i][2]}">${T[i][0]}<i>${T[i][1]}</i></div><div class="txt"><p class="${mode==='ru'?'':'de'}">${q}</p><p class="${shown?(mode==='ru'?'de':''):'hid'}">${shown?a:'Переведи и проверь себя'}</p></div><div class="tools">${shown||mode==='de'?`<button class="say" data-s="${s[0]}" aria-label="Произнести фразу">${ICON}</button>`:''}${shown?'':`<button class="chk" data-o="${id}">Проверить</button>`}</div></div>`}).join('')}</div></div>`).join('');
+    return `<div class="row"><div class="chip ${T[i][2]}">${T[i][0]}<i>${s[2]||T[i][1]}</i></div><div class="txt"><p class="${mode==='ru'?'':'de'}">${q}</p><p class="${shown?(mode==='ru'?'de':''):'hid'}">${shown?a:'Переведи и проверь себя'}</p></div><div class="tools">${shown||mode==='de'?`<button class="say" data-s="${s[0]}" aria-label="Произнести фразу">${ICON}</button>`:''}${shown?'':`<button class="chk" data-o="${id}">Проверить</button>`}</div></div>`}).join('')}</div></div>`).join('');
 }
 
 function opts4(right,pool){const o=[right];shuffle(pool).forEach(x=>{if(o.length<4&&!o.includes(x))o.push(x)});return shuffle(o)}
@@ -471,12 +474,14 @@ function buildQuiz(){
   vs.forEach((v,i)=>{
     qs.push({q:`Что значит <b>${v.de}</b>?`,sub:'',o:opts4(v.ru,V.filter(x=>x!==v).map(x=>x.ru)),a:v.ru});
     if(S[v.de]){
-      const t=i%3,s=S[v.de][t],parts=[...s[0].matchAll(/\*(.+?)\*/g)].map(m=>m[1]),target=parts[parts.length-1];
+      // Separable verbs in Präsens end in a bare prefix ("an", "auf"); quiz them in Perfekt instead.
+      let t=i%3;if(t===0&&(S[v.de][0][0].match(/\*/g)||[]).length>2)t=1;
+      const s=S[v.de][t],parts=[...s[0].matchAll(/\*(.+?)\*/g)].map(m=>m[1]),target=parts[parts.length-1];
       let k=0;const gap=s[0].replace(/\*(.+?)\*/g,(m,p)=>(++k===parts.length?'_____':p));
       const lastOf=x=>{const p=[...x.matchAll(/\*(.+?)\*/g)];return p[p.length-1][1]};
       const cap=gap.startsWith('_'),fix=w=>cap?w[0].toUpperCase()+w.slice(1):w.toLowerCase();
       const pool=[...S[v.de].map(x=>lastOf(x[0])),...vs.filter(x=>S[x.de]&&x!==v).map(x=>lastOf(S[x.de][t][0]))].map(fix);
-      qs.push({q:`Вставь глагол: ${gap}`,sub:`${s[1]} · ${T[t][1]}`,o:opts4(fix(target),pool),a:fix(target)});
+      qs.push({q:`Вставь глагол: ${gap}`,sub:`${s[1]} · ${s[2]||T[t][1]}`,o:opts4(fix(target),pool),a:fix(target)});
     }else{
       const sw=v.past.startsWith('hat ')?v.past.replace('hat ','ist '):v.past.startsWith('ist ')?v.past.replace('ist ','hat '):null;
       const pool=[...(sw?[sw]:[]),...V.filter(x=>x!==v).map(x=>x.past)];
