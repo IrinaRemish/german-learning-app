@@ -83,10 +83,6 @@ h1,h2,h3,.verb,.big{font-family:"Roboto Condensed","Arial Narrow",sans-serif;let
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 footer.band{padding-bottom:max(clamp(28px,4vw,56px),env(safe-area-inset-bottom,0px))}
 .top{padding-top:max(clamp(28px,4vw,56px),calc(env(safe-area-inset-top,0px) + 16px))}
-.inst{display:none;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);max-width:640px}
-.inst.on{display:block}
-.inst p{margin:0 0 6px}
-.inst ol{margin:0;padding-left:20px;color:var(--mute)}
 .wrap{max-width:1240px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offset:2px}
@@ -96,6 +92,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--g);outline-offs
 .top{background:var(--band)}
 .head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+/* Logo: the app icon's card stack ("5" on a gold Karteikarte) + a two-line wordmark with a green sticker */
+.logo{display:flex;align-items:center;gap:clamp(12px,1.6vw,18px);font-size:inherit}
+.logo svg{width:clamp(64px,7vw,88px);height:auto;flex:none;overflow:visible}
+.logo .c1,.logo .c2{transform-box:fill-box;transform-origin:center;transition:transform .4s cubic-bezier(.3,.7,.3,1)}
+.logo .c1{transform:rotate(-12deg)}.logo .c2{transform:rotate(7deg)}
+@media(hover:hover){.logo:hover .c1{transform:rotate(-20deg) translate(-3px,-2px)}.logo:hover .c2{transform:rotate(12deg) translate(2px,-3px)}}
+.lw{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.l1{font:700 clamp(34px,5vw,54px)/.95 "Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:-.025em;color:var(--ink)}
+.l1 em{font-style:normal;color:var(--g)}
+.l2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;padding:3px 12px 4px;border-radius:9px;background:var(--g);color:var(--band);font:700 clamp(17px,2vw,22px)/1.15 "Roboto Condensed",sans-serif;letter-spacing:.01em;transform:rotate(-2.5deg);box-shadow:0 3px 0 #1f5a37}
+.de5{font:500 clamp(13px,1.3vw,15px)/1.2 Inter,sans-serif;color:var(--mute);letter-spacing:.02em}
 .lead{margin:12px 0 0;max-width:60ch;color:var(--mute)}
 .stats{display:flex;gap:28px;flex-wrap:wrap}
 .stat b{display:block;font:700 34px/1 "Roboto Condensed",sans-serif}
@@ -269,7 +277,7 @@ footer{color:var(--mute);font-size:14px}
     <div class="mebar" id="mebar"></div>
     <div class="head">
       <div>
-        <h1>Пять глаголов в день</h1>
+        <h1 class="logo" aria-label="Пять глаголов в день"><svg viewBox="0 0 100 84" aria-hidden="true"><rect class="c1" x="10" y="10" width="72" height="52" rx="9" fill="#f0f6ec" stroke="#2d7a4c" stroke-width="3"/><g class="c2"><rect x="18" y="22" width="76" height="56" rx="10" fill="#f6c945" stroke="#15211a" stroke-width="3"/><text x="56" y="64" text-anchor="middle" font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="44" fill="#15211a">5</text></g></svg><span class="lw" aria-hidden="true"><span class="l1">Пять <em>глаголов</em></span><span class="l2"><span class="pill">в день</span><span class="de5">Fünf Verben am Tag</span></span></span></h1>
         <p class="lead">Каждый день пять новых глаголов: карточка с переводом, три бытовых предложения в настоящем, прошедшем и будущем времени и короткая контрольная в конце. Уровень A2–B1.</p>
       </div>
       <div class="stats">
@@ -282,15 +290,12 @@ footer{color:var(--mute);font-size:14px}
       <button class="btn" id="prev" aria-label="Предыдущий день">‹</button>
       <span class="day" id="dayLbl">День 1</span>
       <button class="btn" id="next" aria-label="Следующий день">›</button>
-      <button class="btn pri" id="install" hidden>Установить приложение</button>
     </div>
-    <div class="inst" id="inst"></div>
     <div class="dbar">
       <p class="sub">Рядом с каждым глаголом три фразы с ним: сейчас, вчера и завтра. Переведи в уме и нажми на карточку, чтобы проверить себя.</p>
       <div class="seg" role="group" aria-label="Что на лицевой стороне карточек">
         <button id="mDe">Немецкий → русский</button>
         <button id="mRu">Русский → немецкий</button>
-        <button id="flipAll">Перевернуть все</button>
       </div>
     </div>
     <div class="deck" id="deck"></div>
@@ -564,7 +569,6 @@ function go(d){st.day=Math.min(DAYS,Math.max(1,d));flipped.clear();quiz=null;sav
 
 $('prev').onclick=()=>go(st.day-1);
 $('next').onclick=()=>go(st.day+1);
-$('flipAll').onclick=()=>{const f=[...document.querySelectorAll('#deck .flip')];const on=!f.every(b=>b.classList.contains('on'));f.forEach(b=>{b.classList.toggle('on',on);on?flipped.add(b.dataset.f):flipped.delete(b.dataset.f)})};
 $('deck').onclick=e=>{const f=e.target.closest('[data-f]'),k=e.target.closest('[data-k]'),s=e.target.closest('[data-s]');
   if(f){const on=f.classList.toggle('on');on?flipped.add(f.dataset.f):flipped.delete(f.dataset.f)}
   if(s)say(s.dataset.s);
@@ -734,20 +738,6 @@ all();
   try{await afterLogin(session.user)}catch(e){if(!me)showStep('authF')}
 })();
 
-// Install as an app: Windows/Android (Edge, Chrome) use the browser prompt; iPhone, iPad and Mac Safari get steps.
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const ua=navigator.userAgent,iOS=/iPhone|iPad|iPod/.test(ua)||(ua.includes('Macintosh')&&navigator.maxTouchPoints>1);
-const macSafari=!iOS&&ua.includes('Macintosh')&&/Version\/[\d.]+.*Safari/.test(ua);
-let deferred=null;
-const steps={
-  ios:'<p><b>Установка на iPhone или iPad</b></p><ol><li>Откройте эту страницу в Safari.</li><li>Нажмите «Поделиться» (квадрат со стрелкой вверх).</li><li>Выберите «На экран «Домой»» и нажмите «Добавить».</li></ol>',
-  mac:'<p><b>Установка на Mac</b></p><ol><li>В Safari откройте меню «Файл».</li><li>Выберите «Добавить в Dock».</li><li>Приложение появится в Dock и в Launchpad.</li></ol>'
-};
-if(!standalone){
-  if(iOS||macSafari){$('install').hidden=false;$('install').onclick=()=>$('inst').classList.toggle('on');$('inst').innerHTML=iOS?steps.ios:steps.mac}
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false;$('install').onclick=async()=>{deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('install').hidden=true}});
-}
-addEventListener('appinstalled',()=>{$('install').hidden=true});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
