@@ -106,6 +106,47 @@ h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
 .de5{font:500 clamp(13px,1.3vw,15px)/1.2 Inter,sans-serif;color:var(--mute);letter-spacing:.02em}
 .lead{margin:12px 0 0;max-width:60ch;color:var(--mute)}
 .stats{display:flex;gap:28px;flex-wrap:wrap}
+/* Review: a raised green button over the stats opens a full-screen round of 10 sentence cards from all days so far */
+.side{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.revbtn{display:flex;align-items:center;gap:12px;padding:9px 20px 9px 9px;border-radius:16px;border:0;background:var(--g);color:var(--bg);text-align:left;box-shadow:0 4px 0 #1f5a37,0 16px 26px -16px rgba(20,60,30,.7);transition:transform .15s,box-shadow .15s}
+.revbtn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1f5a37,0 20px 30px -16px rgba(20,60,30,.7)}
+.revbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5a37}
+.ri{width:44px;height:44px;border-radius:12px;background:var(--gold);display:grid;place-items:center;flex:none}
+.ri svg{width:24px;height:24px;fill:none;stroke:#15211a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+.revbtn:hover .ri svg{transform:rotate(180deg)}
+.rt b{display:block;font:700 20px/1.1 "Roboto Condensed",sans-serif}
+.rt span{font-size:13px;opacity:.85}
+.rv{position:relative;max-width:640px;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rvx{position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:26px;line-height:1;display:grid;place-items:center;padding:0}
+.rvk{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin:6px 0 8px}
+.rv h2{padding-right:56px}
+.rvq{font-weight:600;margin:22px 0 0}
+.rvdir{display:grid;gap:12px;margin:12px 0 22px}
+.rvdir button{display:block;text-align:left;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.rvdir button b{display:block;font:700 22px/1.2 "Roboto Condensed",sans-serif}
+.rvdir button span{color:var(--mute);font-size:14px}
+.rvdir button.on{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 22%,transparent)}
+.rvgo{width:100%;min-height:54px;font-size:17px}
+.rvtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:44px;margin:0 56px 16px 0;color:var(--mute);font-size:14px}
+.rv .flip{display:block;width:100%;height:clamp(240px,42vh,320px);border-radius:16px}
+.rv .flip:focus-visible{outline-offset:4px}
+.rv .face{padding:22px 24px}
+.rv .sent{font-size:clamp(21px,3.2vw,27px);line-height:1.3}
+.rvctl{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.rvctl .btn{min-height:54px;font-size:16px;padding:0 10px}
+.rvctl .wide{grid-column:2/-1}.rvctl .full{grid-column:1/-1}
+.rvctl .no{border:2px solid var(--bad);color:var(--bad)}
+.rvctl .yes{background:var(--g);border-color:var(--g);color:var(--bg)}
+.rvctl .rvsay{display:grid;place-items:center;padding:0}
+.rvhelp{color:var(--mute);font-size:14px;text-align:center;margin:12px 0 0}
+.rvscore{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.rvmiss{display:grid;gap:8px;margin:14px 0 22px}
+.rvmiss div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rvmiss p{margin:0}.rvmiss b{color:var(--g)}.rvmiss .r{color:var(--mute);font-size:14px}
+.rvbtns{display:grid;gap:10px;margin-top:18px}
+.rvbtns .btn{min-height:52px;font-size:16px}
+@media(max-width:600px){.side{width:100%}.revbtn{width:100%}}
 .stat b{display:block;font:700 34px/1 "Roboto Condensed",sans-serif}
 .stat span{font-size:14px;color:var(--mute)}
 .stat.lv b{color:var(--g)}
@@ -231,6 +272,12 @@ footer{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
+<div class="ov" id="rev" hidden>
+  <div class="rv" role="dialog" aria-modal="true" aria-labelledby="rvT">
+    <button class="rvx" id="rvX" aria-label="Закрыть повторение">×</button>
+    <div id="rvBody"></div>
+  </div>
+</div>
 <div class="ov" id="onb" hidden>
   <form class="onb" id="authF" novalidate hidden>
     <h1>Вход</h1>
@@ -280,10 +327,13 @@ footer{color:var(--mute);font-size:14px}
         <h1 class="logo" aria-label="Пять глаголов в день"><svg viewBox="0 0 100 84" aria-hidden="true"><rect class="c1" x="10" y="10" width="72" height="52" rx="9" fill="#f0f6ec" stroke="#2d7a4c" stroke-width="3"/><g class="c2"><rect x="18" y="22" width="76" height="56" rx="10" fill="#f6c945" stroke="#15211a" stroke-width="3"/><text x="56" y="64" text-anchor="middle" font-family="Roboto Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="44" fill="#15211a">5</text></g></svg><span class="lw" aria-hidden="true"><span class="l1">Пять <em>глаголов</em></span><span class="l2"><span class="pill">в день</span><span class="de5">Fünf Verben am Tag</span></span></span></h1>
         <p class="lead">Каждый день пять новых глаголов: карточка с переводом, три бытовых предложения в настоящем, прошедшем и будущем времени и короткая контрольная в конце. Уровень A2–B1.</p>
       </div>
+      <div class="side">
+        <button class="revbtn" id="revOpen"><span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></span><span class="rt"><b>Закрепить пройденное</b><span id="revSub">10 фраз из дня 1</span></span></button>
       <div class="stats">
         <div class="stat"><b id="sDay">1</b><span id="sDayOf">день из 58</span></div>
         <div class="stat"><b id="sKnown">0</b><span id="sKnownOf">знаю из 290</span></div>
         <div class="stat lv"><b id="sLvl">Старт</b><span>уровень</span></div>
+      </div>
       </div>
     </div>
     <div class="step">
@@ -559,7 +609,7 @@ function renderMap(){
   $('map').innerHTML=Array.from({length:DAYS},(_,i)=>{const d=i+1,n=V.filter(v=>v.day===d&&st.known[v.de]).length;return`<button data-d="${d}" class="${n===5?'full':n?'half':''} ${st.tests[d]?'tst':''} ${d===st.day?'cur':''}" aria-label="День ${d}">${d}</button>`}).join('');
 }
 function renderStats(){
-  $('sDay').textContent=st.day;$('sDayOf').textContent='день из '+DAYS;
+  $('sDay').textContent=st.day;$('sDayOf').textContent='день из '+DAYS;$('revSub').textContent='10 фраз из '+(st.day===1?'дня 1':'дней 1–'+st.day);
   $('sKnown').textContent=kCount();$('sKnownOf').textContent='знаю из '+V.length;
   $('dayLbl').textContent='День '+st.day;$('prev').disabled=st.day===1;$('next').disabled=st.day===DAYS;
 }
@@ -577,6 +627,90 @@ const setMode=m=>{mode=m;flipped.clear();try{localStorage.setItem('fv-mode',m)}c
 $('mRu').onclick=()=>setMode('ru');
 $('mDe').onclick=()=>setMode('de');
 $('mRu').classList.toggle('on',mode==='ru');$('mDe').classList.toggle('on',mode==='de');
+// Review ("Закрепить пройденное"): 10 random sentences from every verb up to the current day, one card at a time.
+// The person says the translation aloud, flips the card and marks honestly whether it worked; misses can be replayed.
+let rv=null,rvDir='ru';
+try{if(localStorage.getItem('fv-rvdir')==='de')rvDir='de'}catch(e){}
+const rvDays=()=>st.day===1?'дня 1':'дней 1–'+st.day;
+function rvPick(){
+  const pool=[];V.filter(v=>v.day<=st.day&&S[v.de]).forEach(v=>S[v.de].forEach((s,i)=>pool.push({v,s,i})));
+  const sh=shuffle(pool),seen=new Set(),out=[];
+  sh.forEach(x=>{if(out.length<10&&!seen.has(x.v.de)){seen.add(x.v.de);out.push(x)}});
+  sh.forEach(x=>{if(out.length<10&&!out.includes(x))out.push(x)});
+  return out;
+}
+function rvIntro(){
+  const n=V.filter(v=>v.day<=st.day).length;
+  rv=null;
+  $('rvBody').innerHTML=`<p class="rvk">Повторение</p><h2 id="rvT">Закрепим пройденное</h2>
+    <p class="sub">10 случайных фраз с глаголами ${rvDays()} (${n} ${plural(n,['глагол','глагола','глаголов'])}). Прочитай фразу, скажи перевод вслух и переверни карточку. Потом честно отметь, получилось или нет.</p>
+    <p class="rvq">Как будем тренироваться?</p>
+    <div class="rvdir" role="radiogroup" aria-label="Направление перевода">
+      <button role="radio" data-d="ru" aria-checked="${rvDir==='ru'}" class="${rvDir==='ru'?'on':''}"><b>Русский → немецкий</b><span>Вижу фразу по-русски, говорю по-немецки</span></button>
+      <button role="radio" data-d="de" aria-checked="${rvDir==='de'}" class="${rvDir==='de'?'on':''}"><b>Немецкий → русский</b><span>Вижу фразу по-немецки, перевожу на русский</span></button>
+    </div>
+    <button class="btn pri rvgo" data-rv="go">Начать</button>`;
+}
+function rvStart(items){rv={items,k:0,miss:[],seen:false};rvCard()}
+function rvCard(){
+  const {items,k}=rv,x=items[k],lab=x.s[2]||T[x.i][1];
+  const sDe=`<p class="sent">${bold(x.s[0])}</p>`,sRu=`<p class="sent">${x.s[1]}</p>`,de=rvDir==='de';
+  rv.seen=false;
+  $('rvBody').innerHTML=`<div class="rvtop"><span>Фраза <b>${k+1}</b> из ${items.length}</span><div class="dots" aria-hidden="true">${items.map((_,j)=>`<i class="${j<k?(rv.miss.includes(items[j])?'no':'ok'):j===k?'now':''}"></i>`).join('')}</div></div>
+    <h2 id="rvT" class="sr">Карточка ${k+1} из ${items.length}</h2>
+    <button class="flip" id="rvFlip" aria-label="Перевернуть карточку"><div class="inner">
+      <div class="face front"><span class="chip ${T[x.i][2]}">${T[x.i][0]}<i>${lab}</i></span>${de?sDe:sRu}<span class="hint">${de?'Переведи на русский и нажми':'Скажи по-немецки и нажми'}</span></div>
+      <div class="face back"><span class="hint">${x.v.de} — ${x.v.ru} · день ${x.v.day}</span>${de?sRu:sDe}<span class="hint">${T[x.i][0]} · ${lab}</span></div>
+    </div></button>
+    <div class="rvctl" id="rvCtl"></div><p class="rvhelp" id="rvHelp"></p>`;
+  rvCtl();
+  $('rvFlip').focus();
+}
+function rvCtl(){
+  const x=rv.items[rv.k],sayB=`<button class="btn rvsay" data-s="${esc(x.s[0])}" aria-label="Произнести фразу по-немецки">${ICON}</button>`;
+  $('rvCtl').innerHTML=rv.seen
+    ?`${sayB}<button class="btn no" data-rv="no">✗ Не получилось</button><button class="btn yes" data-rv="yes">✓ Получилось</button>`
+    :rvDir==='de'?`${sayB}<button class="btn pri wide" data-rv="flip">Перевернуть</button>`:'<button class="btn pri full" data-rv="flip">Перевернуть</button>';
+  $('rvHelp').textContent=rv.seen?'Сказал правильно или почти правильно? Тогда «Получилось».':'Сначала скажи перевод вслух, потом переверни.';
+}
+function rvFlip(){const f=$('rvFlip');f.classList.toggle('on');if(!rv.seen){rv.seen=true;rvCtl()}}
+function rvMark(ok){
+  const x=rv.items[rv.k];if(!ok)rv.miss.push(x);
+  if(++rv.k<rv.items.length){rvCard();return}
+  st.act[TODAY]=1;save();renderStatsAll();
+  const n=rv.items.length,good=n-rv.miss.length,r=good/n;
+  const msg=r===1?'Всё получилось. Отлично!':r>=.8?'Очень хорошо! Осталось чуть-чуть.':r>=.5?'Неплохо. Повтори фразы ниже, и будет ещё лучше.':'Ничего страшного, для этого и повторяем. Пройди ошибки ещё раз.';
+  $('rvBody').innerHTML=`<p class="rvk">Повторение · ${rvDays()}</p><h2 id="rvT">Готово!</h2>
+    <div class="rvscore"><span class="big">${good}</span><b>из ${n} получилось</b></div><p class="sub">${msg}</p>
+    ${rv.miss.length?`<p class="rvq">Повтори эти фразы:</p><div class="rvmiss">${rv.miss.map(m=>`<div><p>${bold(m.s[0])}</p><p class="r">${m.s[1]} · ${m.v.de} — ${m.v.ru}</p></div>`).join('')}</div>`:''}
+    <div class="rvbtns">${rv.miss.length?`<button class="btn pri" data-rv="miss">Повторить ошибки (${rv.miss.length})</button>`:''}<button class="btn ${rv.miss.length?'':'pri'}" data-rv="again">Ещё 10 фраз</button><button class="btn" data-rv="close">Закрыть</button></div>`;
+  const b=$('rvBody').querySelector('.rvbtns button');if(b)b.focus();
+}
+function rvOpen(){rvIntro();$('rev').hidden=false;$('rev').scrollTop=0;document.body.style.overflow='hidden';const b=$('rvBody').querySelector('.rvdir .on');if(b)b.focus()}
+function rvClose(){$('rev').hidden=true;rv=null;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}$('revOpen').focus()}
+$('revOpen').onclick=rvOpen;
+$('rvX').onclick=rvClose;
+$('rvBody').onclick=e=>{
+  const d=e.target.closest('[data-d]'),a=e.target.closest('[data-rv]'),s=e.target.closest('[data-s]');
+  if(e.target.closest('#rvFlip')){rvFlip();return}
+  if(s){say(s.dataset.s);return}
+  if(d){rvDir=d.dataset.d;try{localStorage.setItem('fv-rvdir',rvDir)}catch(e){}$('rvBody').querySelectorAll('[data-d]').forEach(b=>{const on=b===d;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});return}
+  if(!a)return;
+  const w=a.dataset.rv;
+  if(w==='go'||w==='again')rvStart(rvPick());
+  else if(w==='miss')rvStart(shuffle(rv.miss));
+  else if(w==='flip')rvFlip();
+  else if(w==='yes'||w==='no')rvMark(w==='yes');
+  else if(w==='close')rvClose();
+};
+// Keys: Esc closes; on a card, Space/Enter flips, ← / 1 = не получилось, → / 2 = получилось.
+addEventListener('keydown',e=>{
+  if($('rev').hidden)return;
+  if(e.key==='Escape'){rvClose();return}
+  if(!rv||!$('rvFlip'))return;
+  if(rv.seen&&(e.key==='ArrowLeft'||e.key==='1')){e.preventDefault();rvMark(false)}
+  else if(rv.seen&&(e.key==='ArrowRight'||e.key==='2')){e.preventDefault();rvMark(true)}
+});
 const setBoard=b=>{board=b;$('bWeek').classList.toggle('on',b==='week');$('bAll').classList.toggle('on',b==='all');renderBoard()};
 $('bWeek').onclick=()=>setBoard('week');
 $('bAll').onclick=()=>setBoard('all');
